@@ -1,0 +1,24 @@
+/* Storage layer. The UI must only talk to Data, never to localStorage directly.
+   To move to IndexedDB or a cloud backend later, change only this file. */
+const Data=(()=>{
+const KEY='bhm.v1';
+// MIG[i] upgrades schema version i to i+1. Never edit old entries, only append.
+const MIG=[d=>{d.v=1;return d}];
+const empty=()=>({v:MIG.length,bh:[]});
+const migrate=d=>{
+  if(!d||!Array.isArray(d.bh))throw new Error('That text is not a valid backup.');
+  d.v=d.v||0;
+  if(d.v>MIG.length)throw new Error('This backup is from a newer version of the app. Update the app first.');
+  while(d.v<MIG.length)d=MIG[d.v](d);
+  return d};
+return{
+  async load(){let t=null;try{t=localStorage.getItem(KEY)}catch(e){}
+    try{return t?migrate(JSON.parse(t)):empty()}
+    catch(e){try{localStorage.setItem(KEY+'.corrupt',t)}catch(_){}return empty()}},
+  async save(d){try{localStorage.setItem(KEY,JSON.stringify(d));return true}catch(e){return false}},
+  exportText:d=>JSON.stringify(d),
+  importText(t){let d;try{d=JSON.parse(t)}catch(e){throw new Error('That text is not a valid backup.')}
+    d=migrate(d);
+    try{const p=localStorage.getItem(KEY);if(p)localStorage.setItem(KEY+'.prev',p)}catch(e){}
+    return d}
+}})();

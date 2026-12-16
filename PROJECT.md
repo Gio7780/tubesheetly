@@ -1,0 +1,50 @@
+# Baghouse Mapper: project brief
+
+Paste this at the start of every AI chat about this project, plus the file(s) you are changing.
+
+## What it is
+A field tool for baghouse service techs. Map a baghouse tubesheet, record bag faults and replacements per position, track bag age, and list the parts needed. Later: branded customer report and replacement quote export. Target user: a small service shop or distributor ("Jimmy").
+
+## Principles
+1. Offline first. It must work with no signal, on a tablet, with gloves.
+2. Everything optional. No required fields beyond a baghouse name. The app serves the tech, not the other way round.
+3. Data is always exportable, and never trapped. Backup and restore must always work.
+4. Never break saved data. Any change to the data shape needs a migration.
+5. Boring tech. Plain HTML/CSS/JS, no build step, until a real need appears.
+
+## Files
+- index.html: shell and PWA tags
+- style.css: styles (light and dark via CSS variables)
+- data.js: THE ONLY storage code. API: `Data.load()`, `Data.save(state)` (both async), `Data.exportText(state)`, `Data.importText(text)`
+- app.js: UI and logic. Must never touch localStorage directly.
+- sw.js: offline cache. Bump `CACHE` on every deploy.
+- manifest.webmanifest and icons: installable app
+
+## Data model (schema version 1)
+`{ v, seeded, bh: [ { id, name, site, comps, rows, cols, stag, pos: { "comp.row.bag": { st, inst, media, note, ev: [ { d, t, st? } ] } } } ] }`
+- st: 0 OK, 1 UV leak, 2 torn bag, 3 damaged cage, 4 plugged
+- inst: install date (YYYY-MM-DD); media: media and part number
+- ev.t: "status" (with st), "bag" (bag replaced), "cage" (cage replaced)
+- Positions are stored sparsely: a missing key means OK, no history.
+
+## Changing the data shape
+1. Append a function to `MIG` in data.js that upgrades version N to N+1. Never edit old entries.
+2. Test: load old exported data, check it opens and nothing is lost.
+3. Test export then import round trip.
+
+## Deploy (free)
+GitHub repo, then Settings > Pages > deploy from main branch, root folder. HTTPS is required for offline mode, and Pages provides it. Bump `CACHE` in sw.js on each deploy. Android: browser menu > Install. iPhone/iPad: Share > Add to Home Screen.
+
+## Working with AI chat
+One small feature per chat. Ask for complete files, not patches. Commit to git after each working change. Test export/import every time.
+
+## Roadmap
+1. Branded report and replacement quote export (the main sales hook)
+2. Flexible tubesheet editor: blanked holes, uneven rows, custom labels
+3. Bigger tap targets, pinch zoom, glove and sunlight testing
+4. Photos per bag (needs IndexedDB, change data.js only)
+5. Accounts and cloud sync (Supabase or Firebase), once a shop asks for sharing
+6. Renamable statuses per shop
+
+## Questions for shop interviews
+How long does a report take today? What does it look like? Which fault names and bag numbering do you use? Which baghouse types do you service? How many techs share one job? What would you pay to skip the paperwork?
