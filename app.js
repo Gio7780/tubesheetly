@@ -25,7 +25,7 @@ function cs(p){let bg='var(--cd)',fg='var(--tx)';
 if(V.mode==='age'){if(p.inst){const m=(Date.now()-new Date(p.inst))/MO;bg='hsl('+(130-130*Math.min(m/36,1))+',60%,38%)';fg='#fff'}else bg='var(--bd)'}
 else if(p.st){bg=SC[p.st];fg='#0b1220'}
 return 'background:'+bg+';color:'+fg+';border-color:'+SC[p.st]}
-function list(){return `<header><b>Baghouse Mapper</b>${fail?'<span class=w>Not saving. Use Backup.</span>':''}<span class=sp></span><button data-a=bk class=b>Backup</button><button data-a=new class="b p">New baghouse</button></header><main>`+
+function list(){return `<header><b>Tubesheetly</b>${fail?'<span class=w>Not saving. Use Backup.</span>':''}<span class=sp></span><button data-a=bk class=b>Backup</button><button data-a=new class="b p">New baghouse</button></header><main>`+
 (D.bh.map(h=>{const s=stats(h);return `<div class=card data-a=open data-id=${h.id}><b>${esc(h.name)}</b><div class=mu>${esc(h.site)}</div><div class=mu>${s.n} bags · ${s.f} faults · avg age ${av(s)}</div></div>`}).join('')||'<p class=mu>No baghouses yet. Tap New baghouse to add one.</p>')+
 '<p class=mu>Everything is saved on this device only. Use Backup to copy it somewhere safe.</p></main>'}
 function detail(h){const s=stats(h),c=V.comp<h.comps?V.comp:0;let g='';
