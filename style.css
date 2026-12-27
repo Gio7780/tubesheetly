@@ -84,7 +84,11 @@ input,textarea{display:block;width:100%;margin-top:4px;padding:10px;min-height:4
 /* Field mode: sized for gloves. Nothing that gets tapped is under 56px. */
 [data-ui=field] .b{min-height:60px;padding:0 18px;border-width:2px;border-radius:14px;font-size:18px}
 [data-ui=field] .b.sq{width:60px;padding:0}[data-ui=field] .b.big{min-height:76px;font-size:20px}
-[data-ui=field] header .t{font-size:20px}
+[data-ui=field] .nm{display:flex;align-items:center;gap:6px;flex:1;min-width:0;min-height:60px;padding:0 10px;border:2px solid var(--bd);border-radius:14px;background:none;text-align:left;line-height:1.2}
+[data-ui=field] .nm b{flex:1;min-width:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;font-size:16px}
+[data-ui=field] .nm .ic{color:var(--ac);width:1.1em;height:1.1em;stroke-width:2.5}
+@media(min-width:760px){[data-ui=field] .nm b{font-size:20px}}
+[data-ui=field] .tight{padding:0 12px}
 [data-ui=field] .brand{font-size:20px}
 [data-ui=field] .msw button{min-height:56px;font-size:17px}
 [data-ui=field] .strip{display:flex;align-items:center;gap:10px;padding:10px 12px 0}

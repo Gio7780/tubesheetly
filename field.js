@@ -10,7 +10,7 @@ function fieldList(){
 function fieldDetail(h){
   if(V.row!=null)return fieldWalk(h);
   const c=comp(h),w=walkAt(h);
-  return `<header><button data-a=home class="b sq" aria-label="Back to baghouses">${ic('back')}</button><b class=t>${esc(h.name)}</b><span class=sp></span>${themeBtn()}</header>${warn()}
+  return `<header><button data-a=home class="b sq" aria-label="Back to baghouses">${ic('back')}</button><button data-a=edit class=nm aria-label="Edit baghouse: ${esc(h.name)}"><b>${esc(h.name)}</b>${ic('pen')}</button>${themeBtn()}<button data-a=ui data-m=office class="b tight">Office</button></header>${warn()}
 ${strip(h)}
 ${compTabs(h,c)}
 <main class=fmain><div class=grid data-keep=map>${grid(h,c)}</div>

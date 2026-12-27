@@ -7,7 +7,7 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;',
 let D={bh:[]},U={},V={id:null,comp:0,mode:'st',row:null,br:null},S=null,fail=false;
 // Icons, so a status never depends on color alone: colors wash out in dust and headlamp light.
 const IC={0:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',1:'<path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z" fill="currentColor"/>',2:'<path d="M15 2L8 10l8 4-7 8"/>',3:'<path d="M6 3v18M12 3v18M18 3v18M4 8h16M4 16h16"/>',4:'<path d="M5 5l14 14M19 5L5 19"/>',
-add:'<path d="M12 4v16M4 12h16"/>',undo:'<path d="M9 5L4 10l5 5M4 10h10a6 6 0 0 1 0 12h-3"/>',fwd:'<path d="M9 4l8 8-8 8"/>',sun:'<circle cx="12" cy="12" r="4" fill="currentColor"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/>',moon:'<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="currentColor"/>',map:'<circle cx="6" cy="6" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/><circle cx="12" cy="12" r="2"/>',back:'<path d="M15 4l-8 8 8 8"/>'};
+add:'<path d="M12 4v16M4 12h16"/>',undo:'<path d="M9 5L4 10l5 5M4 10h10a6 6 0 0 1 0 12h-3"/>',fwd:'<path d="M9 4l8 8-8 8"/>',sun:'<circle cx="12" cy="12" r="4" fill="currentColor"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/>',moon:'<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="currentColor"/>',map:'<circle cx="6" cy="6" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/><circle cx="12" cy="12" r="2"/>',pen:'<path d="M4 20l1-4L16 5l3 3L8 19z"/>',back:'<path d="M15 4l-8 8 8 8"/>'};
 const ic=n=>`<svg class=ic viewBox="0 0 24 24" aria-hidden=true>${IC[n]}</svg>`;
 const save=()=>Data.save(D).then(ok=>{if(fail===ok){fail=!ok;rApp()}});
 const H=()=>D.bh.find(x=>x.id===V.id);
@@ -41,15 +41,16 @@ function setSt(h,ks,st){ks.forEach(k=>{const p=E(h,k);if(p.st!==st){p.st=st;p.ev
 function repl(h,ks,t){ks.forEach(k=>{const p=E(h,k);if(p.st===4)return;
 if(t==='cage'){if(p.st===3)p.st=0;p.ev.push(ev(h,{t:'cage'}))}
 else{p.inst=day(h);if(p.st===1||p.st===2)p.st=0;p.ev.push(ev(h,{t:'bag'}))}})}
-// Undo. Every change to positions or visits goes through change(), which keeps a copy of what was there before.
+// Undo. Every change to bags, visits or the baghouse itself goes through change(), which keeps a copy of what was there before.
 // The list lives in memory only: it covers slips, not old visits.
 let UN=[];
-function change(h,ks,label,fn){const vis=JSON.stringify(h.visits),was=ks.map(k=>[k,JSON.stringify(h.pos[k])]);fn();
-if(vis===JSON.stringify(h.visits)&&was.every(([k,j])=>JSON.stringify(h.pos[k])===j))return false;
-UN.push({id:h.id,was,vis,label});if(UN.length>100)UN.shift();return true}
+const shape=h=>{const{pos,...m}=h;return JSON.stringify(m)};
+function change(h,ks,label,fn){const meta=shape(h),was=ks.map(k=>[k,JSON.stringify(h.pos[k])]);fn();
+if(meta===shape(h)&&was.every(([k,j])=>JSON.stringify(h.pos[k])===j))return false;
+UN.push({id:h.id,was,meta,label});if(UN.length>100)UN.shift();return true}
 const lastUndo=h=>UN.findLast(u=>u.id===h.id);
 function undo(h){const u=lastUndo(h);if(!u)return;UN.splice(UN.indexOf(u),1);
-u.was.forEach(([k,j])=>{if(j)h.pos[k]=JSON.parse(j);else delete h.pos[k]});h.visits=JSON.parse(u.vis);if(!u.was.length)return;const[c,r]=u.was[0][0].split('.');V.comp=+c;if(V.row!=null)V.row=+r}
+u.was.forEach(([k,j])=>{if(j)h.pos[k]=JSON.parse(j);else delete h.pos[k]});Object.assign(h,JSON.parse(u.meta));if(!u.was.length)return;const[c,r]=u.was[0][0].split('.');V.comp=+c;if(V.row!=null)V.row=+r}
 const at=(h,ks)=>{const[,r,b]=ks[0].split('.').map(Number);return ks.length===1?`Row ${r+1} bag ${b+1}`:ks.length===h.cols?'Row '+(r+1):ks.length+' bags'};
 const undoBtn=h=>{const u=lastUndo(h);return `<button data-a=undo class="b big undo" ${u?'':'disabled'}>${ic('undo')}<span>Undo${u?`<small>${esc(u.label)}</small>`:''}</span></button>`};
 // Paint: V.br is the picked brush, a status number or 'bag' for a new bag. One tap on a bag applies it.
@@ -116,7 +117,7 @@ return `<div class=sh><div class=hd><b>${S.id?'Edit baghouse':'New baghouse'}</b
 <label class=ck><input id=f_stag type=checkbox ${x.stag?'checked':''}> Staggered pattern</label>
 <div id=pv style="margin:6px 0 8px"></div>
 ${S.id||U.ui==='field'?'':'<label>Install date for all bags (optional)<input id=f_inst type=date></label><label>Media and part number (optional)<input id=f_media></label>'}
-<button class="b p" style="width:100%;margin-bottom:8px" data-a=savebh>Save baghouse</button>${S.id?`<button class="b d" style="width:100%" data-a=delbh>${S.cd?'Tap again to delete for good':'Delete baghouse'}</button>`:''}</div>`}
+<button class="b p" style="width:100%;margin-bottom:8px" data-a=savebh>Save baghouse</button>${S.id&&U.ui!=='field'?`<button class="b d" style="width:100%" data-a=delbh>${S.cd?'Tap again to delete for good':'Delete baghouse'}</button>`:''}</div>`}
 return `<div class=sh><div class=hd><b>Backup and restore</b><button data-a=close class=b>Close</button></div>
 <p class=mu>Copy this text and keep it safe. To restore, paste a backup over it and tap Import. Import replaces everything on this device.</p>
 <textarea id=bk rows=8>${esc(Data.exportText(D))}</textarea><div class=two style="margin-top:8px"><button class=b data-a=cp>Copy all</button><button class="b p" data-a=imp>Import</button></div><div class=mu id=msg></div></div>`}
@@ -192,13 +193,13 @@ else if(a==='fin')S={t:'fin'};
 else if(a==='finish'){change(h,[],'finished inspection',()=>{visit(h).end=today()});V.br=V.row=null;setWalk(h);S=null}
 else if(a==='visit')S={t:'visit',id:d.id};
 else if(a==='delvisit'){if(!S.cd)S.cd=1;else{const id=S.id;change(h,Object.keys(h.pos).filter(k=>h.pos[k].ev.some(e=>e.vi===id)),'deleted visit',()=>{h.visits=h.visits.filter(v=>v.id!==id);for(const k in h.pos)h.pos[k].ev.forEach(e=>{if(e.vi===id)delete e.vi})});S=null}}
-else if(a==='setorg'){h.org=d.o;V.turned=true;S=null}
+else if(a==='setorg'){change(h,[],'turned map',()=>{h.org=d.o});V.turned=true;S=null}
 else if(a==='close')S=null;
 else if(a==='cp'){const x=$('#bk');x.select();try{document.execCommand('copy')}catch(_){}$('#msg').textContent='Copied, or selected for you to copy.';return}
 else if(a==='imp'){try{D=Data.importText($('#bk').value);UN=[];V.id=null;S=null}catch(x){$('#msg').textContent=x.message;return}}
 else if(a==='savebh'){const n=i=>$('#f_'+i),cl=v=>Math.max(1,Math.min(30,parseInt(v)||1));
 const o={name:n('name').value.trim()||'Untitled baghouse',site:n('site').value.trim(),comps:Math.min(cl(n('comps').value),12),rows:cl(n('rows').value),cols:cl(n('cols').value),stag:n('stag').checked};
-if(S.id)Object.assign(h,o);else{const x={id:uid(),org:'tl',visits:[],pos:{},...o},i=n('inst').value,m=n('media').value.trim();
+if(S.id)change(h,[],'edited baghouse',()=>Object.assign(h,o));else{const x={id:uid(),org:'tl',visits:[],pos:{},...o},i=n('inst').value,m=n('media').value.trim();
 if(i||m)keys(x).forEach(k=>{x.pos[k]={st:0,inst:i,media:m,ev:[]}});D.bh.push(x);V.id=x.id;V.comp=0}S=null}
 else if(a==='delbh'){if(S.cd){D.bh=D.bh.filter(x=>x.id!==V.id);setWalk(h);V.id=null;S=null}else S.cd=1}
 save();render()});
