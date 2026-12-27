@@ -27,7 +27,7 @@ else if(p.st){bg=SC[p.st];fg='#0b1220'}
 return 'background:'+bg+';color:'+fg+';border-color:'+SC[p.st]}
 function list(){return `<header><b>Tubesheetly</b>${fail?'<span class=w>Not saving. Use Backup.</span>':''}<span class=sp></span><button data-a=bk class=b>Backup</button><button data-a=new class="b p">New baghouse</button></header><main>`+
 (D.bh.map(h=>{const s=stats(h);return `<div class=card data-a=open data-id=${h.id}><b>${esc(h.name)}</b><div class=mu>${esc(h.site)}</div><div class=mu>${s.n} bags · ${s.f} faults · avg age ${av(s)}</div></div>`}).join('')||'<p class=mu>No baghouses yet. Tap New baghouse to add one.</p>')+
-'<p class=mu>Everything is saved on this device only. Use Backup to copy it somewhere safe.</p></main>'}
+'<p class="mu nt">Everything is saved on this device only. Use Backup to copy it somewhere safe.</p></main>'}
 function detail(h){const s=stats(h),c=V.comp<h.comps?V.comp:0;let g='';
 for(let r=0;r<h.rows;r++){g+=`<div class=row><button class=rl data-a=row data-c=${c} data-r=${r}>R${r+1}</button><div class=cells style="${h.stag&&r%2?'margin-left:19px':''}">`;
 for(let b=0;b<h.cols;b++){const k=c+'.'+r+'.'+b;g+=`<button class=cell data-a=cell data-k=${k} style="${cs(P(h,k))}">${b+1}</button>`}g+='</div></div>'}
@@ -56,13 +56,18 @@ return `<div class=sh><div class=hd><b>${S.id?'Edit baghouse':'New baghouse'}</b
 <label>Name<input id=f_name value="${esc(x.name)}"></label><label>Site or customer<input id=f_site value="${esc(x.site)}"></label>
 <div class=three><label>Compartments<input id=f_comps type=number min=1 max=12 value=${x.comps}></label><label>Rows<input id=f_rows type=number min=1 max=30 value=${x.rows}></label><label>Bags per row<input id=f_cols type=number min=1 max=30 value=${x.cols}></label></div>
 <label class=ck><input id=f_stag type=checkbox ${x.stag?'checked':''}> Staggered pattern</label>
+<div id=pv style="margin:6px 0 8px"></div>
 ${S.id?'':'<label>Install date for all bags (optional)<input id=f_inst type=date></label><label>Media and part number (optional)<input id=f_media></label>'}
 <button class="b p" style="width:100%;margin-bottom:8px" data-a=savebh>Save baghouse</button>${S.id?`<button class="b d" style="width:100%" data-a=delbh>${S.cd?'Tap again to delete for good':'Delete baghouse'}</button>`:''}</div>`}
 return `<div class=sh><div class=hd><b>Backup and restore</b><button data-a=close class=b>Close</button></div>
 <p class=mu>Copy this text and keep it safe. To restore, paste a backup over it and tap Import. Import replaces everything on this device.</p>
 <textarea id=bk rows=8>${esc(Data.exportText(D))}</textarea><div class=two style="margin-top:8px"><button class=b data-a=cp>Copy all</button><button class="b p" data-a=imp>Import</button></div><div class=mu id=msg></div></div>`}
+function pv(){const el=$('#pv');if(!el)return;const n=i=>$('#f_'+i),cl=v=>Math.max(1,Math.min(30,parseInt(v)||1));
+const rows=cl(n('rows').value),cols=cl(n('cols').value),st=n('stag').checked;let g='';
+for(let r=0;r<rows;r++)g+=`<div style="display:flex;gap:2px;width:max-content;margin-bottom:2px${st&&r%2?';margin-left:5px':''}">`+'<i style="display:block;width:8px;height:8px;border-radius:50%;background:var(--ac);flex:none"></i>'.repeat(cols)+'</div>';
+el.innerHTML=`<div style="overflow-x:auto;padding:2px 0">${g}</div><div class=mu>${rows*cols} bags</div>`}
 const rApp=()=>{const h=V.id&&H();$('#app').innerHTML=h?detail(h):list()};
-const rSheet=()=>{$('#sheet').innerHTML=S?sheet():'';$('#sheet').className=S?'on':''};
+const rSheet=()=>{$('#sheet').innerHTML=S?sheet():'';$('#sheet').className=S?'on':'';pv()};
 const render=()=>{rApp();rSheet()};
 document.addEventListener('click',e=>{
 if(e.target.id==='sheet'){S=null;rSheet();return}
@@ -91,4 +96,5 @@ else if(a==='delbh'){if(S.cd){D.bh=D.bh.filter(x=>x.id!==V.id);V.id=null;S=null}
 save();render()});
 document.addEventListener('change',e=>{const f=e.target.dataset.f;if(!f||!S||S.t!=='pos')return;const h=H(),v=e.target.value;
 S.ks.forEach(k=>{if(S.ks.length>1&&!v)return;E(h,k)[f]=v});save();rApp()});
+['input','change'].forEach(t=>document.addEventListener(t,e=>{if(/^f_(rows|cols|stag)$/.test(e.target.id))pv()}));
 Data.load().then(s=>{D=s;if(!D.seeded){D.seeded=1;D.bh.push(demo());save()}render()});

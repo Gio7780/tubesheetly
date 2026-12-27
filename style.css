@@ -8,7 +8,7 @@ body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-appl
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--cd);z-index:10}
 header{position:sticky;top:env(safe-area-inset-top,0px);z-index:11;display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--cd);border-bottom:1px solid var(--bd)}
 main{padding:12px;max-width:900px;margin:auto}
-.sp{flex:1}.t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mu{color:var(--mu);font-size:13px}.w{color:#ef4444;font-size:12px}
+.sp{flex:1}.t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mu{color:var(--mu);font-size:13px}.nt{font-size:15px}.w{color:#ef4444;font-size:12px}
 .b{min-height:44px;padding:0 14px;border:1.5px solid var(--bd);background:var(--cd);color:var(--tx);border-radius:10px;font:inherit;font-weight:600;touch-action:manipulation}
 .b.p{background:var(--ac);border-color:var(--ac);color:var(--on)}.b.d{color:#ef4444;border-color:#ef4444}
 .on{box-shadow:0 0 0 3px var(--ac)}

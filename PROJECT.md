@@ -1,9 +1,13 @@
-# Baghouse Mapper: project brief
+# Tubesheetly: project brief
 
 Paste this at the start of every AI chat about this project, plus the file(s) you are changing.
 
 ## What it is
 A field tool for baghouse service techs. Map a baghouse tubesheet, record bag faults and replacements per position, track bag age, and list the parts needed. Later: branded customer report and replacement quote export. Target user: a small service shop or distributor ("Jimmy").
+
+## Naming
+The product is Tubesheetly. The old name, "Baghouse Mapper", is retired.
+The storage key `bhm.v1` must never change. Renaming it would hide users' saved data.
 
 ## Principles
 1. Offline first. It must work with no signal, on a tablet, with gloves.
@@ -11,6 +15,11 @@ A field tool for baghouse service techs. Map a baghouse tubesheet, record bag fa
 3. Data is always exportable, and never trapped. Backup and restore must always work.
 4. Never break saved data. Any change to the data shape needs a migration.
 5. Boring tech. Plain HTML/CSS/JS, no build step, until a real need appears.
+
+## Design direction
+- Users: techs with gloves, in dusty light, in baghouse darkness, and offline.
+- Mood: [TO FILL]
+- Rules: big tap targets, high contrast.
 
 ## Files
 - index.html: shell and PWA tags
@@ -31,6 +40,11 @@ A field tool for baghouse service techs. Map a baghouse tubesheet, record bag fa
 1. Append a function to `MIG` in data.js that upgrades version N to N+1. Never edit old entries.
 2. Test: load old exported data, check it opens and nothing is lost.
 3. Test export then import round trip.
+
+## Dev setup
+- Editor: OpenCode desktop with DeepSeek V4.1 Flash.
+- Preview: `npx live-server`.
+- Deploy: GitHub Pages from main. Bump `CACHE` in sw.js on each deploy.
 
 ## Deploy (free)
 GitHub repo, then Settings > Pages > deploy from main branch, root folder. HTTPS is required for offline mode, and Pages provides it. Bump `CACHE` in sw.js on each deploy. Android: browser menu > Install. iPhone/iPad: Share > Add to Home Screen.
