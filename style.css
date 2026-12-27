@@ -95,6 +95,15 @@ h1{font-size:26px;margin:8px 0 4px}
 /* The bottom bar holds what gets used most, in reach of a thumb. */
 .bar{position:sticky;bottom:0;z-index:5;display:grid;gap:10px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:var(--cd);border-top:1px solid var(--bd)}
 .acts{display:flex;gap:10px}.acts .b{flex:1;min-width:0}
+/* Walk mode */
+.wt{line-height:1.2;min-width:0}.wt b{display:block;font-size:26px}.wt span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mu);font-size:16px}
+.prog{display:flex;gap:4px;padding:10px 12px 0}.prog i{flex:1;height:6px;border-radius:3px;background:var(--bd)}.prog .past{background:var(--mu)}.prog .now{background:var(--ac)}
+.wmain{display:grid;align-content:center}
+.wrow{display:grid;grid-template-columns:repeat(var(--per),minmax(0,120px));justify-content:center;gap:10px}
+.wrow .cell{width:100%;height:auto;aspect-ratio:1;font-size:clamp(20px,2.6vw,32px)}
+.acts .go{min-height:84px;font-size:24px}.acts .go.sq{flex:0 0 84px}
+@media(max-width:759px){.wk{flex-wrap:wrap}.wk .undo{flex:1 0 100%;min-height:60px}}
+@media(min-width:760px){.wk .go.p{flex:2}}
 .say{margin:0;color:var(--mu);font-size:17px}.say b{color:var(--tx)}
 .brs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .brs .b{padding:0 6px;gap:6px;font-size:16px}.brs .ic{width:1.75em;height:1.75em}

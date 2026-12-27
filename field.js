@@ -8,11 +8,12 @@ function fieldList(){
 <button class="b big" data-a=new>${ic('add')}New baghouse</button></main>`}
 
 function fieldDetail(h){
+  if(V.row!=null)return fieldWalk(h);
   const c=comp(h);
   return `<header><button data-a=home class="b sq" aria-label="Back to baghouses">${ic('back')}</button><b class=t>${esc(h.name)}</b></header>${warn()}
 ${compTabs(h,c)}
 <main class=fmain><div class=grid data-keep=map>${grid(h,c)}</div></main>
-<footer class=bar>${brushes()}<div class=acts>${undoBtn(h)}</div></footer>`}
+<footer class=bar>${brushes()}<div class=acts>${undoBtn(h)}<button class="b big p" data-a=walk>Walk the rows</button></div></footer>`}
 
 // Sheet for one bag, or one whole row. Same actions as office, without dates, media, notes or history.
 function fieldPos(){
@@ -27,3 +28,19 @@ function brushes(){
   const on=V.br!=null;
   return `<p class=say role=status>${on?`Now tap every bag: <b>${V.br==='bag'?'New bag':SL[V.br]}</b>`:'Pick one, then tap the bags'}</p>
 <div class=brs>${[1,2,3,4,0,'bag'].map(n=>`<button data-a=brush data-n=${n} class="b st s${n}${V.br===n?' pick':''}" aria-pressed=${V.br===n}>${ic(n==='bag'?'add':n)}${names[n]}</button>`).join('')}</div>`}
+
+// Walk mode: one row at a time, the way a tech moves through the baghouse.
+// The next stop is the next row, then row 1 of the next compartment, then null at the end.
+function stepRow(h,n){
+  const i=comp(h)*h.rows+V.row+n;
+  return i<0||i>=h.comps*h.rows?null:{c:Math.floor(i/h.rows),r:i%h.rows}}
+
+function fieldWalk(h){
+  const c=comp(h),r=V.row=Math.min(V.row,h.rows-1),nx=stepRow(h,1),pv=stepRow(h,-1);
+  // Long rows wrap after 5 or 10 bags, which is easier to count than an odd number.
+  const fit=Math.floor((innerWidth-14)/72),per=h.cols<=fit?h.cols:fit>=10?10:fit>=5?5:fit;
+  const nextText=!nx?'Done':nx.c!==c?`Next: comp ${nx.c+1}`:'Next row';
+  return `<header><button data-a=map class="b sq" aria-label="Back to map">${ic('back')}</button><div class=wt role=status><b>Row ${r+1} of ${h.rows}</b><span>${h.comps>1?`Comp ${c+1}, `:''}${esc(h.name)}</span></div></header>${warn()}
+<div class=prog aria-hidden=true>${Array.from({length:h.rows},(_,i)=>`<i class="${i<r?'past':i===r?'now':''}"></i>`).join('')}</div>
+<main class="fmain wmain"><div class=wrow style="--per:${per}">${Array.from({length:h.cols},(_,b)=>cellBtn(h,c,r,b)).join('')}</div></main>
+<footer class=bar>${brushes()}<div class="acts wk">${undoBtn(h)}<button class="b go sq" data-a=prev aria-label="Previous row" ${pv?'':'disabled'}>${ic('back')}</button><button class="b go p" data-a=next>${nextText}${nx?ic('fwd'):ic(0)}</button></div></footer>`}

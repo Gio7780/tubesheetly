@@ -4,10 +4,10 @@ const SL=['OK','UV leak','Torn bag','Damaged cage','Plugged'],MO=2.63e9;
 const $=s=>document.querySelector(s),today=()=>new Date().toISOString().slice(0,10),uid=()=>Math.random().toString(36).slice(2,9);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 // D: saved data. U: this device's preferences. V: what is on screen. S: the open sheet.
-let D={bh:[]},U={},V={id:null,comp:0,mode:'st'},S=null,fail=false;
+let D={bh:[]},U={},V={id:null,comp:0,mode:'st',row:null,br:null},S=null,fail=false;
 // Icons, so a status never depends on color alone: colors wash out in dust and headlamp light.
 const IC={0:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',1:'<path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z" fill="currentColor"/>',2:'<path d="M15 2L8 10l8 4-7 8"/>',3:'<path d="M6 3v18M12 3v18M18 3v18M4 8h16M4 16h16"/>',4:'<path d="M5 5l14 14M19 5L5 19"/>',
-add:'<path d="M12 4v16M4 12h16"/>',undo:'<path d="M9 5L4 10l5 5M4 10h10a6 6 0 0 1 0 12h-3"/>',back:'<path d="M15 4l-8 8 8 8"/>'};
+add:'<path d="M12 4v16M4 12h16"/>',undo:'<path d="M9 5L4 10l5 5M4 10h10a6 6 0 0 1 0 12h-3"/>',fwd:'<path d="M9 4l8 8-8 8"/>',back:'<path d="M15 4l-8 8 8 8"/>'};
 const ic=n=>`<svg class=ic viewBox="0 0 24 24" aria-hidden=true>${IC[n]}</svg>`;
 const save=()=>Data.save(D).then(ok=>{if(fail===ok){fail=!ok;rApp()}});
 const H=()=>D.bh.find(x=>x.id===V.id);
@@ -35,7 +35,7 @@ if(was.every(([k,j])=>JSON.stringify(h.pos[k])===j))return false;
 UN.push({id:h.id,was,label});if(UN.length>100)UN.shift();return true}
 const lastUndo=h=>UN.findLast(u=>u.id===h.id);
 function undo(h){const u=lastUndo(h);if(!u)return;UN.splice(UN.indexOf(u),1);
-u.was.forEach(([k,j])=>{if(j)h.pos[k]=JSON.parse(j);else delete h.pos[k]});V.comp=+u.was[0][0].split('.')[0]}
+u.was.forEach(([k,j])=>{if(j)h.pos[k]=JSON.parse(j);else delete h.pos[k]});const[c,r]=u.was[0][0].split('.');V.comp=+c;if(V.row!=null)V.row=+r}
 const at=(h,ks)=>{const[,r,b]=ks[0].split('.').map(Number);return ks.length===1?`Row ${r+1} bag ${b+1}`:ks.length===h.cols?'Row '+(r+1):ks.length+' bags'};
 const undoBtn=h=>{const u=lastUndo(h);return `<button data-a=undo class="b big undo" ${u?'':'disabled'}>${ic('undo')}<span>Undo${u?`<small>${esc(u.label)}</small>`:''}</span></button>`};
 // Paint: V.br is the picked brush, a status number or 'bag' for a new bag. One tap on a bag applies it.
@@ -59,9 +59,10 @@ if(!p.inst)return 'background:var(--bd);border-color:var(--s'+p.st+')';
 const m=(Date.now()-new Date(p.inst))/MO;return 'color:#fff;background:hsl('+(130-130*Math.min(m/36,1))+',60%,38%);border-color:var(--s'+p.st+')'};
 const cellIn=(p,b)=>`<b>${b+1}</b>${p.st?ic(p.st):newToday(p)?ic('add'):''}`;
 const cellLbl=(p,r,b)=>`Row ${r+1}, bag ${b+1}: ${SL[p.st]}${newToday(p)?', new bag today':''}`;
+const cellBtn=(h,c,r,b)=>{const k=c+'.'+r+'.'+b,p=P(h,k);return `<button class="${cellCls(p)}" style="${cellSty(p)}" data-a=cell data-k=${k} aria-label="${cellLbl(p,r,b)}">${cellIn(p,b)}</button>`};
 function grid(h,c){let g='';
 for(let r=0;r<h.rows;r++){g+=`<div class=row><button class=rl data-a=row data-c=${c} data-r=${r} aria-label="Row ${r+1}">R${r+1}</button><div class="cells${h.stag&&r%2?' off':''}">`;
-for(let b=0;b<h.cols;b++){const k=c+'.'+r+'.'+b,p=P(h,k);g+=`<button class="${cellCls(p)}" style="${cellSty(p)}" data-a=cell data-k=${k} aria-label="${cellLbl(p,r,b)}">${cellIn(p,b)}</button>`}g+='</div></div>'}
+for(let b=0;b<h.cols;b++)g+=cellBtn(h,c,r,b);g+='</div></div>'}
 return `<div class=ts style="--cols:${h.cols}">${g}</div>`}
 // Number box with big minus and plus buttons, so nobody has to type with gloves on.
 const step=(l,f,v,max)=>`<div class=stp><label for=f_${f}>${l}</label><button class=b data-a=step data-f=${f} data-n=-1 aria-label="Fewer: ${l}">−</button><input id=f_${f} type=number inputmode=numeric min=1 max=${max} value=${v}><button class=b data-a=step data-f=${f} data-n=1 aria-label="More: ${l}">+</button></div>`;
@@ -107,12 +108,19 @@ if(a!=='repflag')V.conf=0;
 if(a==='cell'&&V.br!=null&&U.ui==='field'){paint(h,d.k,t);return}
 if(a==='step'){const i=$('#f_'+d.f);i.value=Math.max(1,Math.min(+i.max,(parseInt(i.value)||1)+ +d.n));pv();return}
 if(a==='ui')setUI(d.m);
-else if(a==='open'){V.id=d.id;V.comp=0;scrollTo(0,0)}
+else if(a==='open'){V.id=d.id;V.comp=0;V.br=V.row=null;scrollTo(0,0)}
 else if(a==='brush'){const n=d.n==='bag'?'bag':+d.n;V.br=V.br===n?null:n}
-else if(a==='home'){V.id=null;V.br=null;scrollTo(0,0)}
+else if(a==='home'){V.id=null;V.br=V.row=null;scrollTo(0,0)}
 else if(a==='tab')V.comp=+d.c;
 else if(a==='mode')V.mode=d.m;
 else if(a==='cell'){const[c,r,b]=d.k.split('.').map(Number);S={t:'pos',ks:[d.k],title:'Comp '+(c+1)+' · Row '+(r+1)+' · Bag '+(b+1)}}
+else if(a==='row'&&U.ui==='field'){V.comp=+d.c;V.row=+d.r}
+else if(a==='walk')V.row=0;
+else if(a==='map')V.row=null;
+else if(a==='next'||a==='prev'){
+// Gloves tap twice, and a double tap here would skip a row.
+if(Date.now()-(V.moved||0)<450)return;V.moved=Date.now();
+const s=stepRow(h,a==='next'?1:-1);if(s){V.comp=s.c;V.row=s.r}else V.row=null;scrollTo(0,0)}
 else if(a==='row')S={t:'pos',ks:Array.from({length:h.cols},(_,b)=>d.c+'.'+d.r+'.'+b),title:'Comp '+(+d.c+1)+' · Row '+(+d.r+1)+' (all '+h.cols+' bags)'};
 else if(a==='st'){change(h,S.ks,at(h,S.ks)+': '+SL[d.n],()=>setSt(h,S.ks,+d.n));S=null}
 else if(a==='rep'){change(h,S.ks,at(h,S.ks)+': new '+d.t,()=>repl(h,S.ks,d.t));S=null}
@@ -133,6 +141,7 @@ save();render()});
 document.addEventListener('change',e=>{const f=e.target.dataset.f;if(!f||!S||S.t!=='pos')return;const h=H(),v=e.target.value;
 change(h,S.ks,at(h,S.ks)+': '+{inst:'install date',media:'media',note:'note'}[f],()=>S.ks.forEach(k=>{if(S.ks.length>1&&!v)return;E(h,k)[f]=v}));save();rApp()});
 ['input','change'].forEach(t=>document.addEventListener(t,e=>{if(/^f_(rows|cols|stag)$/.test(e.target.id))pv()}));
+addEventListener('resize',()=>{if(V.row!=null&&!S)rApp()});
 Promise.all([Data.load(),Data.loadPrefs()]).then(([s,u])=>{D=s;U=u;
 // First run: touch devices start in field mode, a PC with a mouse starts in office mode.
 setUI(U.ui||(matchMedia('(pointer:coarse)').matches?'field':'office'));
