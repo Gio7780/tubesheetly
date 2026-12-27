@@ -13,8 +13,10 @@ d=>{d.bh.forEach(h=>{h.rot=0});d.v=4;return d},
 // 5: walk lists the walkways. "r3" lies between rows 3 and 4, "b5" cuts through every row after bag 5.
 d=>{d.bh.forEach(h=>{h.walk=[]});d.v=5;return d},
 // 6: inlet is the end where dirty gas comes in: r1, rn, b1 or bn (first or last row, first or last bag). Empty means not known.
-d=>{d.bh.forEach(h=>{h.inlet=''});d.v=6;return d}];
-const empty=()=>({v:MIG.length,bh:[]});
+d=>{d.bh.forEach(h=>{h.inlet=''});d.v=6;return d},
+// 7: shop holds the name, contact, logo and usual prices for reports and quotes.
+d=>{d.shop={};d.v=7;return d}];
+const empty=()=>({v:MIG.length,bh:[],shop:{}});
 const BAD='This is not a Tubesheetly backup.';
 const migrate=d=>{
   if(!d||!Array.isArray(d.bh))throw new Error(BAD);

@@ -3,19 +3,24 @@
 const SETUP=['org','rot','walk','inlet'];
 const openSetup=h=>({t:'map',d:Object.fromEntries(SETUP.map(k=>[k,structuredClone(h[k])]))});
 
-// The drawing. Top is far from the door, bottom is where the tech stands.
-function plan(h){
-  const rs=order(h.rows,flipR(h)),bs=order(h.cols,flipC(h)),dr=decks(h,'r'),db=decks(h,'b'),G=1.1,dots=[];let one,last;
-  const gap=(ds,i)=>ds.filter(d=>d<=i).length*G,half=h.stag?.5:0;
+// Where everything sits, in units of one bag. Top is far from the door, bottom is where the tech stands.
+// dots: every bag with its place, it is its turn in the row as drawn. strips: walkways.
+function layout(h){
+  const rs=order(h.rows,flipR(h)),bs=order(h.cols,flipC(h)),dr=decks(h,'r'),db=decks(h,'b'),half=h.stag?.5:0,G=1.1,B=G+half,dots=[];
+  // A walkway through staggered rows needs half a bag more, or it would run over the shifted ones.
+  const gap=(ds,i,g)=>ds.filter(d=>d<=i).length*g;
   rs.forEach((r,li)=>bs.forEach((b,it)=>{
-    const l=li+gap(dr,li)+.5,t=it+gap(db,it)+(isOff(h,r)?.5:0)+.5,p=h.rot?[l,t]:[t,l];
-    if(!r&&!b)one=p;if(!r&&b===h.cols-1)last=p;
-    dots.push(`<circle cx=${p[0]} cy=${p[1]} r=.34 class="${r?'':'r1'}"/>`)}));
-  const L=h.rows+dr.length*G,T=h.cols+half+db.length*G,w=h.rot?L:T,t=h.rot?T:L,big=Math.max(.5,Math.max(w,t)*.06);
-  const strip=(ds,span,alongLines)=>ds.map((d,i)=>{const at=d+i*G+.1,th=G-.2,horiz=alongLines!==!!h.rot;
-    return `<rect class=wky ${horiz?`x=0 y=${at} width=${span} height=${th}`:`x=${at} y=0 width=${th} height=${span}`} />`}).join('');
+    const l=li+gap(dr,li,G)+.5,t=it+gap(db,it,B)+(isOff(h,r)?.5:0)+.5;
+    dots.push({r,b,it,x:h.rot?l:t,y:h.rot?t:l})}));
+  const L=h.rows+dr.length*G,T=h.cols+half+db.length*B,w=h.rot?L:T,t=h.rot?T:L;
+  const strip=(ds,span,alongLines)=>ds.map((d,i)=>{const at=d+(alongLines?i*G:i*B+half)+.1,th=G-.2;
+    return alongLines!==!!h.rot?{x:0,y:at,w:span,h:th}:{x:at,y:0,w:th,h:span}});
+  return{dots,w,t,strips:[...strip(dr,T,true),...strip(db,L,false)]}}
+
+function plan(h){
+  const{dots,w,t,strips}=layout(h),big=Math.max(.5,Math.max(w,t)*.06),one=dots.find(d=>!d.r&&!d.b),last=dots.find(d=>!d.r&&d.b===h.cols-1);
   return `<svg class=plan viewBox="${-big} ${-big} ${w+2*big} ${t+2*big}" role=img aria-label="Tubesheet seen from the door">
-${strip(dr,T,true)}${strip(db,L,false)}<path d="M${one}L${last}" class=ln />${dots.join('')}<circle cx=${one[0]} cy=${one[1]} r=${big} class=one /><text x=${one[0]} y=${one[1]} font-size=${big*1.3} class=onet>1</text></svg>`}
+${strips.map(s=>`<rect class=wky x=${s.x} y=${s.y} width=${s.w} height=${s.h} />`).join('')}<path d="M${one.x},${one.y}L${last.x},${last.y}" class=ln />${dots.map(d=>`<circle cx=${d.x} cy=${d.y} r=.34 class="${d.r?'':'r1'}"/>`).join('')}<circle cx=${one.x} cy=${one.y} r=${big} class=one /><text x=${one.x} y=${one.y} font-size=${big*1.3} class=onet>1</text></svg>`}
 
 // Walkways. The arrows move a walkway the way they point on the drawing.
 function editDeck(h,d){

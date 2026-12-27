@@ -4,7 +4,7 @@ const SL=['OK','UV leak','Torn bag','Damaged cage','Plugged'],MO=2.63e9;
 const $=s=>document.querySelector(s),today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)},uid=()=>Math.random().toString(36).slice(2,9);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 // D: saved data. U: this device's preferences. V: what is on screen. S: the open sheet.
-let D={bh:[]},U={},V={id:null,comp:0,mode:'st',sec:'sum',row:null,br:null},S=null,fail=false;
+let D={bh:[],shop:{}},U={},V={id:null,comp:0,mode:'st',sec:'sum',row:null,br:null},S=null,fail=false;
 // Icons, so a status never depends on color alone: colors wash out in dust and headlamp light.
 const IC={0:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',1:'<path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z" fill="currentColor"/>',2:'<path d="M15 2L8 10l8 4-7 8"/>',3:'<path d="M6 3v18M12 3v18M18 3v18M4 8h16M4 16h16"/>',4:'<path d="M5 5l14 14M19 5L5 19"/>',
 add:'<path d="M12 4v16M4 12h16"/>',undo:'<path d="M9 5L4 10l5 5M4 10h10a6 6 0 0 1 0 12h-3"/>',fwd:'<path d="M9 4l8 8-8 8"/>',sun:'<circle cx="12" cy="12" r="4" fill="currentColor"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/>',moon:'<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="currentColor"/>',map:'<circle cx="6" cy="6" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/><circle cx="12" cy="12" r="2"/>',pen:'<path d="M4 20l1-4L16 5l3 3L8 19z"/>',you:'<circle cx="12" cy="6" r="3.5" fill="currentColor"/><path d="M5 21c0-5 3-8 7-8s7 3 7 8" fill="currentColor"/>',lr:'<path d="M3 12h18M7 7l-4 5 4 5M17 7l4 5-4 5"/>',ud:'<path d="M12 3v18M7 7l5-4 5 4M7 17l5 4 5-4"/>',more:'<path d="M5 12h.01M12 12h.01M19 12h.01"/>',up:'<path d="M4 15l8-8 8 8"/>',down:'<path d="M4 9l8 8 8-8"/>',back:'<path d="M15 4l-8 8 8 8"/>'};
@@ -95,7 +95,7 @@ const across=h.rot?h.rows+dr.length*.6:h.cols+db.length*.6;
 return `<div class="ts${h.rot?' v':''}" style="--cols:${across}">${g}</div>`}
 // Number box with big minus and plus buttons, so nobody has to type with gloves on.
 const step=(l,f,v,max)=>`<div class=stp><label for=f_${f}>${l}</label><button class=b data-a=step data-f=${f} data-n=-1 aria-label="Fewer: ${l}">−</button><input id=f_${f} type=number inputmode=numeric min=1 max=${max} value=${v}><button class=b data-a=step data-f=${f} data-n=1 aria-label="More: ${l}">+</button></div>`;
-const visitFields=v=>`<label>Date<input type=date data-v=d id=v_d value="${esc(v.d)}"></label><label>Tech name<input data-v=tech id=v_tech value="${esc(v.tech)}" autocomplete=name></label><label>Customer<input data-v=cust id=v_cust value="${esc(v.cust)}"></label>`;
+const visitFields=(v,noDate)=>`${noDate?'':`<label>Date<input type=date data-v=d id=v_d value="${esc(v.d)}"></label>`}<label>Tech name<input data-v=tech id=v_tech value="${esc(v.tech)}" autocomplete=name></label><label>Customer<input data-v=cust id=v_cust value="${esc(v.cust)}"></label>`;
 function startSheet(h){const l=h.visits[h.visits.length-1];
 return `<div class=sh><div class=hd><b class=ft>Start inspection</b><button data-a=close class="b sq" aria-label=Close>${ic(4)}</button></div>
 ${visitFields({d:today(),tech:U.tech,cust:l&&l.cust||h.site})}<button class="b p big wide" data-a=begin>Start</button></div>`}
@@ -109,8 +109,9 @@ const canShare=f=>!!(navigator.canShare&&navigator.canShare({files:[f]}));
 function download(f){const l=document.createElement('a');l.href=URL.createObjectURL(f);l.download=f.name;l.click();setTimeout(()=>URL.revokeObjectURL(l.href),6e4)}
 const share=f=>navigator.share({files:[f],title:f.name});
 const plural=(n,w)=>n+' '+w+(n===1?'':'s');
-// Phones refuse to share a .json file, so the shared copy is the same text named .txt. Restore reads both.
+// Some browsers refuse to share a .json file. Then the shared copy is the same text named .txt. Restore reads both.
 const bkFile=x=>mkFile('tubesheetly-backup-'+today()+'.'+x,Data.exportText(D),x==='txt'?'text/plain':'application/json');
+const bkShare=()=>['json','txt'].map(bkFile).find(canShare);
 const lastBk=()=>U.bk?'Last backup file: '+nice(U.bk)+'.':'No backup file made on this device yet.';
 const inBk=d=>plural(d.bh.length,'baghouse')+' and '+plural(d.bh.reduce((n,h)=>n+h.visits.length,0),'visit');
 function bkSheet(){
@@ -121,7 +122,7 @@ return `<div class=sh><div class=hd><b>Restore this backup?</b></div>
 <div class=stack><button class="b d big wide" data-a=impok>Replace everything</button><button class="b big wide" data-a=impno>Cancel</button></div></div>`}
 return `<div class=sh><div class=hd><b>Backup and restore</b><button data-a=close class=b>Close</button></div>
 <p>A backup file holds every baghouse, bag and visit on this device. Keep a copy somewhere else, in case the device is lost or broken.</p>
-<div class=stack><button class="b p big wide" data-a=bkdl>Save backup file</button>${canShare(bkFile('txt'))?'<button class="b big wide" data-a=bkshare>Send backup file</button>':''}</div>
+<div class=stack><button class="b p big wide" data-a=bkdl>Save backup file</button>${bkShare()?'<button class="b big wide" data-a=bkshare>Send backup file</button>':''}</div>
 <p class=mu>${lastBk()}</p>
 <h2>Restore</h2><label class="b big wide fl">Open a backup file<input type=file id=bkf></label>
 <div class=msg id=msg role=alert>${esc(S.msg)}</div>
@@ -129,7 +130,7 @@ return `<div class=sh><div class=hd><b>Backup and restore</b><button data-a=clos
 <textarea id=bk rows=6>${esc(Data.exportText(D))}</textarea><div class=two><button class=b data-a=cp>Copy all</button><button class=b data-a=imp>Restore from text</button></div></details></div>`}
 // Look inside a backup first. Nothing changes until the user confirms.
 function checkBk(t){try{S={t:'bk',imp:{t,d:Data.checkText(t)}};rSheet()}catch(x){$('#msg').textContent=x.message}}
-function sheet(){const h=V.id&&H();if(S.t==='more')return moreSheet(h);if(S.t==='start')return startSheet(h);if(S.t==='fin')return finSheet(h);if(S.t==='visit')return visitSheet(h);if(S.t==='map')return mapSheet(h);
+function sheet(){const h=V.id&&H();if(S.t==='more')return moreSheet(h);if(S.t==='shop')return shopSheet();if(S.t==='doc')return docSheet(h);if(S.t==='nodoc')return noVisitSheet(h);if(S.t==='start')return startSheet(h);if(S.t==='fin')return finSheet(h);if(S.t==='visit')return visitSheet(h);if(S.t==='map')return mapSheet(h);
 if(S.t==='pos'&&U.ui==='field')return fieldPos();
 if(S.t==='pos'){const ks=S.ks,one=ks.length===1,p=P(h,ks[0]);
 const hist=one?'<b>History</b>'+(p.ev.slice(-8).reverse().map(e=>`<div class=mu>${e.d} · ${e.t==='status'?SL[e.st]:e.t==='bag'?'Bag replaced':'Cage replaced'}${who(h,e)}</div>`).join('')||'<div class=mu>No events yet</div>'):'';
@@ -153,10 +154,10 @@ const rows=cl(n('rows').value),cols=cl(n('cols').value),st=n('stag').checked;let
 for(let r=0;r<rows;r++)g+=`<div style="display:flex;gap:2px;width:max-content;margin-bottom:2px${st&&r%2?';margin-left:5px':''}">`+'<i style="display:block;width:8px;height:8px;border-radius:50%;background:var(--ac);flex:none"></i>'.repeat(cols)+'</div>';
 el.innerHTML=`<div style="overflow-x:auto;padding:2px 0">${g}</div><div class=mu>${rows*cols} bags</div>`}
 // Redraw, but keep scroll positions and keyboard focus. Losing your place on the map means marking the wrong bag.
-const rApp=()=>{const h=V.id&&H(),f=U.ui==='field',el=$('#app'),keep={},act=document.activeElement;
+const rApp=()=>{const h=V.id&&H(),f=U.ui==='field',dv=h&&!f&&V.doc&&h.visits.find(v=>v.id===V.doc.id);if(!dv)V.doc=null;const el=$('#app'),keep={},act=document.activeElement;
 const at=el.contains(act)&&act.dataset.a?Object.entries(act.dataset).map(([k,v])=>`[data-${k}="${v}"]`).join(''):'';
 el.querySelectorAll('[data-keep]').forEach(x=>keep[x.dataset.keep]=[x.scrollLeft,x.scrollTop]);
-el.innerHTML=h?(f?fieldDetail(h):officeDetail(h)):(f?fieldList():officeList());
+el.innerHTML=h?(f?fieldDetail(h):dv?docScreen(h,dv):officeDetail(h)):(f?fieldList():officeList());
 el.querySelectorAll('[data-keep]').forEach(x=>{const p=keep[x.dataset.keep];if(p)[x.scrollLeft,x.scrollTop]=p});
 // A fresh or turned map starts on the side where bag 1 is.
 const m=el.querySelector('[data-keep=map]');if(m&&(!keep.map||V.turned))m.scrollLeft=h.org[1]==='r'?m.scrollWidth:0;V.turned=false;
@@ -226,10 +227,22 @@ change(h,[],'started inspection',()=>h.visits.push(v));U.tech=v.tech;Data.savePr
 else if(a==='fin')S={t:'fin'};
 else if(a==='finish'){change(h,[],'finished inspection',()=>{visit(h).end=today()});V.br=V.row=null;setWalk(h);S=null}
 else if(a==='visit')S={t:'visit',id:d.id};
+else if(a==='doc'){const v=d.id?h.visits.find(x=>x.id===d.id):lastVisit(h);if(v)openDoc(v.id);else S={t:'nodoc'}}
+else if(a==='docnew'){const v={id:uid(),d:today(),tech:$('#v_tech').value.trim(),cust:$('#v_cust').value.trim(),end:today()};change(h,[],'added visit',()=>h.visits.push(v));U.tech=v.tech;Data.savePrefs(U);openDoc(v.id)}
+else if(a==='docback'){V.doc=null;V.sec='vis';scrollTo(0,0)}
+else if(a==='dock'){V.doc.k=d.m;scrollTo(0,0)}
+else if(a==='docedit')S={t:'doc'};
+else if(a==='print'||a==='docdl'||a==='docshare'){const v=h.visits.find(x=>x.id===V.doc.id),k=V.doc.k;if(a==='print')printDoc(h,v,k);else if(a==='docdl')download(docFile(h,v,k));else share(docFile(h,v,k)).catch(()=>{});return}
+else if(a==='qfill')editLines(h,()=>{const v=h.visits.find(x=>x.id===V.doc.id),o=quote(h,v),n=newQuote(h,v,+d.n);return{...o,full:n.full,lines:[...n.lines.filter(l=>l.n!=='Labor'),...o.lines.filter(l=>!/^(Filter bag|Cage)\b/.test(l.n))]}});
+else if(a==='qadd')editLines(h,q=>{q.lines.push({n:'',q:1,p:''})});
+else if(a==='qdel')editLines(h,q=>{q.lines.splice(+d.i,1)});
+else if(a==='shop')S={t:'shop',back:S&&S.t==='doc'};
+else if(a==='shopok')S=S.back?{t:'doc'}:null;
+else if(a==='logodel')delete D.shop.logo;
 else if(a==='delvisit'){if(!S.cd)S.cd=1;else{const id=S.id;change(h,Object.keys(h.pos).filter(k=>h.pos[k].ev.some(e=>e.vi===id)),'deleted visit',()=>{h.visits=h.visits.filter(v=>v.id!==id);for(const k in h.pos)h.pos[k].ev.forEach(e=>{if(e.vi===id)delete e.vi})});S=null}}
 else if(a==='close')S=null;
 else if(a==='cp'){const x=$('#bk');x.select();try{document.execCommand('copy')}catch(_){}$('#msg').textContent='Copied, or selected for you to copy.';return}
-else if(a==='bkdl'||a==='bkshare'){const done=()=>{U.bk=today();Data.savePrefs(U);render()};if(a==='bkdl'){download(bkFile('json'));done()}else share(bkFile('txt')).then(done,()=>{});return}
+else if(a==='bkdl'||a==='bkshare'){const done=()=>{U.bk=today();Data.savePrefs(U);render()};if(a==='bkdl'){download(bkFile('json'));done()}else share(bkShare()).then(done,()=>{});return}
 else if(a==='imp'){checkBk($('#bk').value);return}
 else if(a==='impok'){D=Data.importText(S.imp.t);UN=[];V.id=null;S=null}
 else if(a==='impno')S={t:'bk'};
@@ -239,7 +252,7 @@ if(S.id)change(h,[],'edited baghouse',()=>Object.assign(h,o));else{const x={id:u
 if(i||m)keys(x).forEach(k=>{x.pos[k]={st:0,inst:i,media:m,ev:[]}});D.bh.push(x);V.id=x.id;V.comp=0}S=null}
 else if(a==='delbh'){if(S.cd){D.bh=D.bh.filter(x=>x.id!==V.id);setWalk(h);V.id=null;S=null}else S.cd=1}
 save();render()});
-document.addEventListener('change',e=>{const f=e.target.dataset.v;if(!f||!S||S.t!=='visit')return;const h=H(),x=h.visits.find(v=>v.id===S.id),val=e.target.value.trim();
+document.addEventListener('change',e=>{const f=e.target.dataset.v;if(!f||!S||(S.t!=='visit'&&S.t!=='doc'))return;const h=H(),x=h.visits.find(v=>v.id===(S.t==='doc'?V.doc.id:S.id)),val=e.target.type==='checkbox'?e.target.checked:e.target.value.trim();
 if(f==='d'&&!val){e.target.value=x.d;return}
 change(h,[],'edited visit',()=>{x[f]=val});save();rApp()});
 document.addEventListener('change',e=>{const f=e.target.dataset.f;if(!f||!S||S.t!=='pos')return;const h=H(),v=e.target.value;
