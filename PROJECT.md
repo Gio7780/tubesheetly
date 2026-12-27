@@ -37,7 +37,7 @@ The storage key `bhm.v1` must never change. Renaming it would hide users' saved 
 ## Files
 - index.html: shell and PWA tags
 - style.css: styles (colors via CSS variables; field rules start with `[data-ui=field]`; no CSS nesting, older tablets ignore it)
-- data.js: THE ONLY storage code. API: `Data.load()`, `Data.save(state)` (both async), `Data.exportText(state)`, `Data.checkText(text)` (reads a backup without saving anything), `Data.importText(text)`, plus `Data.loadPrefs()` and `Data.savePrefs(prefs)` for device preferences
+- data.js: THE ONLY storage code. API: `Data.load()`, `Data.save(state)` (both async), `Data.exportText(state)`, `Data.checkText(text)` (reads a backup without saving anything), `Data.importText(text)`, `Data.bad()` (set when the saved data can't be read), `Data.fresh()` (empty start after that), plus `Data.loadPrefs()` and `Data.savePrefs(prefs)` for device preferences
 - app.js: state, actions and pieces both modes share. Must never touch localStorage directly.
 - field.js: field mode screens
 - office.js: office mode screens
@@ -49,6 +49,7 @@ The storage key `bhm.v1` must never change. Renaming it would hide users' saved 
 
 ## Data model (schema version 7)
 `{ v, seeded, shop: { name, info, logo, cur, tax, terms, prices: { item: price } }, bh: [ { id, name, site, comps, rows, cols, stag, org, rot, walk: [], inlet, visits: [ { id, d, tech, cust, end?, bk?, note?, notes?, why?, q? } ], pos: { "comp.row.bag": { st, inst, media, note, ev: [ { d, t, st?, vi? } ] } } } ] }`
+- A new baghouse opens map setup right after saving. It can be skipped.
 - org: corner of row 1, bag 1 as seen from the access door: "tl", "tr", "bl" or "br" (t is far from the door, b is near it). 
 - rot: 0 when rows run side to side as seen from the door, 1 when they run away from it. org and rot only change how the map is drawn, never the position keys.
 - walk: walkways. "r3" lies between rows 3 and 4, "b5" cuts through every row after bag 5. 0 and the last number mean along the edge.
@@ -81,6 +82,9 @@ PDF comes from the device's own print screen. Save file makes one HTML file that
 
 ## Backup files
 Backup saves or shares a .json file. Where a browser refuses to share .json, it shares the same text as .txt. Restore reads both, shows what is inside, and asks before it replaces anything.
+
+## Unreadable data
+If the saved data can't be read, the app shows only a warning. It adds no demo and `Data.save` refuses to write, so the original stays under `bhm.v1` until the user restores a backup or starts empty. That needs a copy first: under `bhm.v1.corrupt` (then `.corrupt.2` and so on, an earlier copy is never replaced), or saved as a file when there is no room.
 
 ## Working with AI chat
 One small feature per chat. Ask for complete files, not patches. Commit to git after each working change. Test export/import every time.

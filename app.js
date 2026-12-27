@@ -9,7 +9,7 @@ let D={bh:[],shop:{}},U={},V={id:null,comp:0,mode:'st',sec:'sum',row:null,br:nul
 const IC={0:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',1:'<path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z" fill="currentColor"/>',2:'<path d="M15 2L8 10l8 4-7 8"/>',3:'<path d="M6 3v18M12 3v18M18 3v18M4 8h16M4 16h16"/>',4:'<path d="M5 5l14 14M19 5L5 19"/>',
 add:'<path d="M12 4v16M4 12h16"/>',undo:'<path d="M9 5L4 10l5 5M4 10h10a6 6 0 0 1 0 12h-3"/>',fwd:'<path d="M9 4l8 8-8 8"/>',sun:'<circle cx="12" cy="12" r="4" fill="currentColor"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/>',moon:'<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="currentColor"/>',map:'<circle cx="6" cy="6" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/><circle cx="12" cy="12" r="2"/>',pen:'<path d="M4 20l1-4L16 5l3 3L8 19z"/>',you:'<circle cx="12" cy="6" r="3.5" fill="currentColor"/><path d="M5 21c0-5 3-8 7-8s7 3 7 8" fill="currentColor"/>',lr:'<path d="M3 12h18M7 7l-4 5 4 5M17 7l4 5-4 5"/>',ud:'<path d="M12 3v18M7 7l5-4 5 4M7 17l5 4 5-4"/>',more:'<path d="M5 12h.01M12 12h.01M19 12h.01"/>',up:'<path d="M4 15l8-8 8 8"/>',down:'<path d="M4 9l8 8 8-8"/>',back:'<path d="M15 4l-8 8 8 8"/>'};
 const ic=n=>`<svg class=ic viewBox="0 0 24 24" aria-hidden=true>${IC[n]}</svg>`;
-const save=()=>Data.save(D).then(ok=>{if(fail===ok){fail=!ok;rApp()}});
+const save=()=>Data.bad()||Data.save(D).then(ok=>{if(fail===ok){fail=!ok;rApp()}});
 const H=()=>D.bh.find(x=>x.id===V.id);
 const P=(h,k)=>h.pos[k]||{st:0,ev:[]},E=(h,k)=>h.pos[k]||(h.pos[k]={st:0,ev:[]});
 const keys=h=>{const a=[];for(let c=0;c<h.comps;c++)for(let r=0;r<h.rows;r++)for(let b=0;b<h.cols;b++)a.push(c+'.'+r+'.'+b);return a};
@@ -110,6 +110,18 @@ function download(f){const l=document.createElement('a');l.href=URL.createObject
 const share=f=>navigator.share({files:[f],title:f.name});
 const plural=(n,w)=>n+' '+w+(n===1?'':'s');
 // Some browsers refuse to share a .json file. Then the shared copy is the same text named .txt. Restore reads both.
+// Shown in place of the whole app when the saved data can't be read. Nothing can be recorded here, because it could not be saved.
+function badScreen(){const b=Data.bad(),safe=b.kept||b.filed,B=(x,l,c='')=>`<button class="b big wide${c}" data-a=${x}>${l}</button>`;
+const[title,text]={broken:["Your saved data can't be read",'The app found your data on this device but can\'t open it. <b>Nothing was deleted or changed.</b> Save a copy as a file first, because it may still be possible to repair it.'],
+newer:['Your data needs a newer app','It was saved by a newer version of Tubesheetly. <b>Nothing was deleted or changed.</b> Go online and tap Try again. It can take two tries for the update to arrive.'],
+blocked:["This browser won't open the app's storage",'The app can\'t see your saved data, so it can\'t show or save anything. <b>Nothing was deleted or changed.</b> Turn off private browsing or allow site data, then try again.']}[b.why];
+return `<header><b class=brand>Tubesheetly</b><span class=sp></span>${themeBtn()}</header>
+<main class=bad><div role=alert><h1>${title}</h1><p>${text}</p></div>
+<div class=stack>${b.why==='broken'?'':B('retry','Try again',' p')}${b.text?B('badcopy','Save unreadable copy',b.why==='broken'?' p':''):''}
+${b.filed?`<p class=mu role=status>Look for ${badName()} in your downloads.</p>`:''}
+${b.why!=='broken'?'':safe?B('bk','Restore a backup')+B('fresh',V.conf?'Tap again to start empty':'Start with an empty app',V.conf?' d':''):''}</div>
+${b.why!=='broken'?'':`<p class=mu>${b.kept?'If you restore a backup or start empty, the unreadable copy also stays on this device.':safe?'The file is the only other copy. Check that you have it before you go on.':'There is no room on this device for a second copy. Save the file, and then you can restore a backup or start empty.'}</p>`}</main>`}
+const badName=()=>'tubesheetly-unreadable-'+today()+'.txt';
 const bkFile=x=>mkFile('tubesheetly-backup-'+today()+'.'+x,Data.exportText(D),x==='txt'?'text/plain':'application/json');
 const bkShare=()=>['json','txt'].map(bkFile).find(canShare);
 const lastBk=()=>U.bk?'Last backup file: '+nice(U.bk)+'.':'No backup file made on this device yet.';
@@ -118,8 +130,12 @@ function bkSheet(){
 if(S.imp){const n=S.imp.d.bh.map(h=>esc(h.name));
 return `<div class=sh><div class=hd><b>Restore this backup?</b></div>
 <p>The backup has ${inBk(S.imp.d)}${n.length?': '+n.slice(0,5).join(', ')+(n.length>5?` and ${n.length-5} more`:''):''}.</p>
-<p><b>It replaces everything on this device</b>, which now has ${inBk(D)}. This can not be undone.</p>
+<p>${Data.bad()?`<b>It takes the place of the unreadable data.</b> ${Data.bad().kept?'A copy of that stays on this device.':'The file you saved is then the only copy of that.'}`:`<b>It replaces everything on this device</b>, which now has ${inBk(D)}. This can not be undone.`}</p>
 <div class=stack><button class="b d big wide" data-a=impok>Replace everything</button><button class="b big wide" data-a=impno>Cancel</button></div></div>`}
+if(Data.bad())return `<div class=sh><div class=hd><b>Restore a backup</b><button data-a=close class=b>Close</button></div>
+<div class=stack><label class="b p big wide fl">Open a backup file<input type=file id=bkf></label></div>
+<div class=msg id=msg role=alert></div>
+<label>Or paste a copied backup<textarea id=bk rows=6></textarea></label><button class="b big wide" data-a=imp>Restore from text</button></div>`;
 return `<div class=sh><div class=hd><b>Backup and restore</b><button data-a=close class=b>Close</button></div>
 <p>A backup file holds every baghouse, bag and visit on this device. Keep a copy somewhere else, in case the device is lost or broken.</p>
 <div class=stack><button class="b p big wide" data-a=bkdl>Save backup file</button>${bkShare()?'<button class="b big wide" data-a=bkshare>Send backup file</button>':''}</div>
@@ -154,7 +170,8 @@ const rows=cl(n('rows').value),cols=cl(n('cols').value),st=n('stag').checked;let
 for(let r=0;r<rows;r++)g+=`<div style="display:flex;gap:2px;width:max-content;margin-bottom:2px${st&&r%2?';margin-left:5px':''}">`+'<i style="display:block;width:8px;height:8px;border-radius:50%;background:var(--ac);flex:none"></i>'.repeat(cols)+'</div>';
 el.innerHTML=`<div style="overflow-x:auto;padding:2px 0">${g}</div><div class=mu>${rows*cols} bags</div>`}
 // Redraw, but keep scroll positions and keyboard focus. Losing your place on the map means marking the wrong bag.
-const rApp=()=>{const h=V.id&&H(),f=U.ui==='field',dv=h&&!f&&V.doc&&h.visits.find(v=>v.id===V.doc.id);if(!dv)V.doc=null;const el=$('#app'),keep={},act=document.activeElement;
+const rApp=()=>{if(Data.bad()){$('#app').innerHTML=badScreen();return}
+const h=V.id&&H(),f=U.ui==='field',dv=h&&!f&&V.doc&&h.visits.find(v=>v.id===V.doc.id);if(!dv)V.doc=null;const el=$('#app'),keep={},act=document.activeElement;
 const at=el.contains(act)&&act.dataset.a?Object.entries(act.dataset).map(([k,v])=>`[data-${k}="${v}"]`).join(''):'';
 el.querySelectorAll('[data-keep]').forEach(x=>keep[x.dataset.keep]=[x.scrollLeft,x.scrollTop]);
 el.innerHTML=h?(f?fieldDetail(h):dv?docScreen(h,dv):officeDetail(h)):(f?fieldList():officeList());
@@ -186,6 +203,8 @@ const rSheet=()=>{const el=$('#sheet'),o=el.firstElementChild,was=S&&o&&el.datas
 el.innerHTML=S?sheet():'';el.className=S?'on'+(was||el.dataset.t===S.t?' still':''):'';el.dataset.t=S?S.t:'';if(was)el.firstElementChild.scrollTop=was;pv()};
 const render=()=>{rApp();rSheet()};
 document.addEventListener('click',e=>{
+// Map setup opens by itself after Save baghouse. The second tap of a double tap must not save or close it.
+if(S&&S.fresh&&Date.now()-S.fresh<450)return;
 if(e.target.id==='sheet'){S=null;rSheet();return}
 const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a,d=t.dataset,h=V.id&&H(),wc=V.conf;
 if(a!=='repflag')V.conf=0;
@@ -245,11 +264,16 @@ else if(a==='cp'){const x=$('#bk');x.select();try{document.execCommand('copy')}c
 else if(a==='bkdl'||a==='bkshare'){const done=()=>{U.bk=today();Data.savePrefs(U);render()};if(a==='bkdl'){download(bkFile('json'));done()}else share(bkShare()).then(done,()=>{});return}
 else if(a==='imp'){checkBk($('#bk').value);return}
 else if(a==='impok'){D=Data.importText(S.imp.t);UN=[];V.id=null;S=null}
+else if(a==='retry'){location.reload();return}
+else if(a==='badcopy'){download(mkFile(badName(),Data.bad().text,'text/plain'));Data.bad().filed=true}
+else if(a==='fresh'){if(wc){D=Data.fresh();UN=[];V.id=null}else V.conf=1}
 else if(a==='impno')S={t:'bk'};
 else if(a==='savebh'){const n=i=>$('#f_'+i),cl=v=>Math.max(1,Math.min(30,parseInt(v)||1));
 const o={name:n('name').value.trim()||'Untitled baghouse',site:n('site').value.trim(),comps:Math.min(cl(n('comps').value),12),rows:cl(n('rows').value),cols:cl(n('cols').value),stag:n('stag').checked};
-if(S.id)change(h,[],'edited baghouse',()=>Object.assign(h,o));else{const x={id:uid(),org:'tl',rot:0,walk:[],inlet:'',visits:[],pos:{},...o},i=n('inst').value,m=n('media').value.trim();
-if(i||m)keys(x).forEach(k=>{x.pos[k]={st:0,inst:i,media:m,ev:[]}});D.bh.push(x);V.id=x.id;V.comp=0}S=null}
+if(S.id){change(h,[],'edited baghouse',()=>Object.assign(h,o));S=null}else{const x={id:uid(),org:'tl',rot:0,walk:[],inlet:'',visits:[],pos:{},...o},g=f=>n(f)?n(f).value.trim():'',i=g('inst'),m=g('media');
+// Field mode does not ask for the date and media.
+
+if(i||m)keys(x).forEach(k=>{x.pos[k]={st:0,inst:i,media:m,ev:[]}});D.bh.push(x);V.id=x.id;V.comp=0;S={...openSetup(x),fresh:Date.now()}}}
 else if(a==='delbh'){if(S.cd){D.bh=D.bh.filter(x=>x.id!==V.id);setWalk(h);V.id=null;S=null}else S.cd=1}
 save();render()});
 document.addEventListener('change',e=>{const f=e.target.dataset.v;if(!f||!S||(S.t!=='visit'&&S.t!=='doc'))return;const h=H(),x=h.visits.find(v=>v.id===(S.t==='doc'?V.doc.id:S.id)),val=e.target.type==='checkbox'?e.target.checked:e.target.value.trim();
@@ -273,4 +297,4 @@ addEventListener('resize',()=>{if(V.row!=null&&!S)rApp()});
 Promise.all([Data.load(),Data.loadPrefs()]).then(([s,u])=>{D=s;U=u;
 // First run: touch devices start in field mode, a PC with a mouse starts in office mode.
 setUI(U.ui||(matchMedia('(pointer:coarse)').matches?'field':'office'));
-if(!D.seeded){D.seeded=1;D.bh.push(demo());save()}render()});
+if(!Data.bad()&&!D.seeded){D.seeded=1;D.bh.push(demo());save()}render()});

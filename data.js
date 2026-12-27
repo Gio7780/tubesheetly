@@ -18,18 +18,35 @@ d=>{d.bh.forEach(h=>{h.inlet=''});d.v=6;return d},
 d=>{d.shop={};d.v=7;return d}];
 const empty=()=>({v:MIG.length,bh:[],shop:{}});
 const BAD='This is not a Tubesheetly backup.';
+// Text can be valid JSON and still miss parts that every screen needs.
+const whole=h=>h&&h.pos&&Array.isArray(h.visits)&&Array.isArray(h.walk)&&Object.values(h.pos).every(p=>p&&Array.isArray(p.ev));
 const migrate=d=>{
   if(!d||!Array.isArray(d.bh))throw new Error(BAD);
   d.v=d.v||0;
-  if(d.v>MIG.length)throw new Error('This backup is from a newer version of the app. Update the app first.');
+  if(d.v>MIG.length)throw Object.assign(new Error('This backup is from a newer version of the app. Update the app first.'),{newer:true});
   while(d.v<MIG.length)d=MIG[d.v](d);
+  if(!d.shop||!d.bh.every(whole))throw new Error(BAD);
   return d};
 const read=t=>{let d;try{d=JSON.parse(t)}catch(e){throw new Error(BAD)}return migrate(d)};
+// Set when the saved data can't be read. Until it is cleared, save() refuses to write, so the original stays where it is.
+// why: 'broken', 'newer' (saved by a newer app) or 'blocked' (the browser gives no access, so there is no text).
+// kept: a second copy is safe under .corrupt. filed: the user saved it as a file, set by the app.
+let bad=null;
+// Never writes over an earlier copy. A different one goes to .corrupt.2, then .corrupt.3 and so on.
+const keep=t=>{try{for(let i=1;;i++){const k=KEY+'.corrupt'+(i>1?'.'+i:''),x=localStorage.getItem(k);
+  if(x===t)return true;
+  if(x===null){localStorage.setItem(k,t);return localStorage.getItem(k)===t}}}catch(e){return false}};
+// Only a restore or a fresh start the user asked for may replace unreadable data, and only when a copy of it exists.
+const release=()=>{if(!bad.text||!(keep(bad.text)||bad.filed))throw new Error('Save the unreadable copy as a file first.');bad=null};
 return{
-  async load(){let t=null;try{t=localStorage.getItem(KEY)}catch(e){}
+  async load(){let t;bad=null;
+    try{t=localStorage.getItem(KEY)}catch(e){bad={why:'blocked'};return empty()}
     try{return t?migrate(JSON.parse(t)):empty()}
-    catch(e){try{localStorage.setItem(KEY+'.corrupt',t)}catch(_){}return empty()}},
-  async save(d){try{localStorage.setItem(KEY,JSON.stringify(d));return true}catch(e){return false}},
+    catch(e){bad={why:e.newer?'newer':'broken',text:t,kept:!e.newer&&keep(t)};return empty()}},
+  bad:()=>bad,
+  // An empty start after unreadable data. Marked as seeded, so the demo stays out.
+  fresh(){release();return{...empty(),seeded:1}},
+  async save(d){if(bad)return false;try{localStorage.setItem(KEY,JSON.stringify(d));return true}catch(e){return false}},
   // Preferences belong to this device (field tablet or office PC), so they stay out of backups.
   async loadPrefs(){try{return JSON.parse(localStorage.getItem(PREFS))||{}}catch(e){return{}}},
   async savePrefs(p){try{localStorage.setItem(PREFS,JSON.stringify(p));return true}catch(e){return false}},
@@ -37,6 +54,8 @@ return{
   // Reads a backup without changing anything, so the app can show what is in it first.
   checkText:read,
   importText(t){const d=read(t);
-    try{const p=localStorage.getItem(KEY);if(p)localStorage.setItem(KEY+'.prev',p)}catch(e){}
+    if(bad)release();
+    // The backup before this one is still good, so unreadable data never takes its place.
+    else try{const p=localStorage.getItem(KEY);if(p)localStorage.setItem(KEY+'.prev',p)}catch(e){}
     return d}
 }})();

@@ -223,5 +223,8 @@ details{margin-top:10px;font-size:14px}summary{color:var(--mu);cursor:pointer;mi
 @media(prefers-reduced-motion:no-preference){#sheet.on:not(.still) .sh{animation:up .16s ease-out}@keyframes up{from{transform:translateY(24px)}}
 .hit{animation:hit .22s ease-out}@keyframes hit{from{transform:scale(1.22)}}}
 
+/* Saved data can't be read. This screen looks the same in both modes. */
+.bad{max-width:560px;padding:20px 16px}.bad h1{margin:0 0 10px;font-size:26px;line-height:1.2;color:var(--wn)}.bad p{margin:0 0 18px}.bad .stack{margin-bottom:18px}.bad .stack p{margin:0;overflow-wrap:anywhere}.bad .b{min-height:56px}
+
 /* On paper only the document is left. Its own styles are in report.js. */
 @media print{:root,html,body{background:#fff!important;padding:0!important}#app>header,.warn,.rtools,.rnote,#sheet,#sheet.on,#tip,body::before{display:none!important}main.docm{padding:0;max-width:none}}

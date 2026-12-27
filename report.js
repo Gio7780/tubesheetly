@@ -35,7 +35,9 @@ function where(h,ks){
 const cents=n=>Math.round(n*100)/100;
 const money=n=>{const c=D.shop.cur==null?'$':D.shop.cur;return esc(c)+(/[a-z]$/i.test(c)?' ':'')+n.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})};
 const amount=l=>l.p===''?null:cents(l.q*l.p);
-function sums(q){const sub=cents(q.lines.reduce((n,l)=>n+(amount(l)||0),0)),tax=cents(sub*(+q.tax||0)/100);return{sub,tax,total:cents(sub+tax),open:q.lines.some(l=>l.p==='')}}
+function sums(q){const sub=cents(q.lines.reduce((n,l)=>n+(amount(l)||0),0)),tax=cents(sub*(+q.tax||0)/100);return{sub,tax,total:cents(sub+tax),open:q.lines.some(l=>l.p===''),none:q.lines.every(l=>l.p==='')}}
+// With no price at all, a total of 0.00 would read as free.
+const TBC='To be confirmed',total=q=>{const t=sums(q);return t.none?TBC:money(t.total)};
 const plusDays=(d,n)=>{const x=new Date(d+'T12:00');x.setDate(x.getDate()+n);return x.toISOString().slice(0,10)};
 // full: every bag in the baghouse, for when the set is worn out. Otherwise only what is needed.
 function newQuote(h,v,full){
@@ -103,8 +105,8 @@ function quoteBody(h,v,q){
   const t=sums(q),tax=+q.tax||0;
   return `<p class=in>For the baghouse inspected on ${esc(nice(v.d))}.</p>
 <table class=ql><thead><tr><th>Item<th class=q>Quantity<th class=q>Unit price<th class=q>Amount</thead><tbody>${q.lines.map(l=>{const a=amount(l);
-    return `<tr><td>${esc(l.n)||'Item'}</td><td class=q>${(+l.q).toLocaleString()}</td><td class=q>${a==null?'':money(+l.p)}</td><td class=q>${a==null?'To be confirmed':money(a)}</td></tr>`}).join('')}</tbody></table>
-<div class=tot>${tax?`<p><span>Subtotal</span><span>${money(t.sub)}</span></p><p><span>Tax ${tax}%</span><span>${money(t.tax)}</span></p>`:''}<p class=big><span>Total</span><span>${money(t.total)}</span></p>${t.open?'<p class=sm>Without the items to be confirmed.</p>':''}</div>
+    return `<tr><td>${esc(l.n)||'Item'}</td><td class=q>${(+l.q).toLocaleString()}</td><td class=q>${a==null?'':money(+l.p)}</td><td class=q>${a==null?TBC:money(a)}</td></tr>`}).join('')}</tbody></table>
+<div class=tot>${tax?`<p><span>Subtotal</span><span>${t.none?TBC:money(t.sub)}</span></p><p><span>Tax ${tax}%</span><span>${t.none?TBC:money(t.tax)}</span></p>`:''}<p class=big><span>Total</span><span>${total(q)}</span></p>${t.open&&!t.none?'<p class=sm>Without the items to be confirmed.</p>':''}</div>
 ${q.terms?`<h2>Terms</h2><p class=pre>${esc(q.terms)}</p>`:''}
 <div class=sign><div>Accepted by</div><div>Date</div></div>`}
 
@@ -165,7 +167,7 @@ function quoteSheet(h,v){
   return `<div class="sh qsh"><div class=hd><b>Edit quote</b><button data-a=close class=b>Done</button></div>
 <p class=ask>Bags to quote</p><div class=two><button class="b${q.full?'':' on'}" data-a=qfill data-n=0 aria-pressed=${!q.full}>Only what is needed</button><button class="b${q.full?' on':''}" data-a=qfill data-n=1 aria-pressed=${!!q.full}>Full set, ${n.toLocaleString()}</button></div>
 ${q.lines.map(row).join('')}<button class="b wide" data-a=qadd>${ic('add')}Add item</button>
-<p class=qt>Total <b id=qt>${money(sums(q).total)}</b></p>
+<p class=qt>Total <b id=qt>${total(q)}</b></p>
 <div class=two><label>Tax %<input ${num} data-q=tax value="${esc(q.tax||'')}"></label><label>Quote number<input data-q=no value="${esc(q.no)}"></label></div>
 <div class=two><label>Date<input type=date data-q=d value="${esc(q.d)}"></label><label>Valid until<input type=date data-q=until value="${esc(q.until)}"></label></div>
 <label>Terms<textarea data-q=terms rows=3 placeholder="Payment, delivery time, freight">${esc(q.terms)}</textarea></label>
@@ -203,5 +205,5 @@ document.addEventListener('change',e=>{const{q:f,i}=e.target.dataset;if(!f||!V.d
     // The last price for an item is filled in on the next quote.
     if(l.n&&l.p!==''&&f!=='q')D.shop.prices={...D.shop.prices,[l.n]:l.p}}
   else q[f]=f==='tax'?n:x;
-  change(h,[],'edited quote',()=>{v.q=q});save();rApp();const t=$('#qt');if(t)t.textContent=money(sums(q).total).replace(/&amp;/g,'&')});
+  change(h,[],'edited quote',()=>{v.q=q});save();rApp();const t=$('#qt');if(t)t.textContent=total(q).replace(/&amp;/g,'&')});
 function editLines(h,fn){const v=h.visits.find(x=>x.id===V.doc.id),q=structuredClone(quote(h,v));change(h,[],'edited quote',()=>{v.q=fn(q)||q})}

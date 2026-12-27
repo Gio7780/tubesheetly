@@ -60,7 +60,7 @@ ${plan(d)}${door}
 <div class=pli>${side(top,'t','Far side')}${side(left,'l','Left')}${plan(d)}${side(opp(left),'r','Right')}${side(opp(top),'b2','Near side')}</div>${door}
 <button class="b big wide${d.inlet?'':' on'}" data-a=mset data-f=inlet data-v="" aria-pressed=${!d.inlet}>Not sure</button>
 <p class="mu nt">Office mode uses this to explain why bags fail where they do.</p>`};
-  return `<div class="sh mapset"><div class=hd><b class=ft>Set up the map</b><button data-a=close class=b>Cancel</button></div>
+  return `<div class="sh mapset"><div class=hd><b class=ft>Set up the map</b><button data-a=close class=b>${S.fresh?'Skip for now':'Cancel'}</button></div>
 <div class=tabs role=tablist>${[['bag1','Bag 1'],['walk','Walkways'],['inlet','Gas inlet']].map(([k,l])=>`<button class="b${tab===k?' on':''}" role=tab aria-selected=${tab===k} data-a=mtab data-v=${k}>${l}</button>`).join('')}</div>
 ${tab==='walk'?walk():tab==='inlet'?inlet():bag1()}
 <button class="b p big wide" data-a=savemap>Save map</button></div>`}
