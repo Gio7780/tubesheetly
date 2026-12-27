@@ -7,7 +7,7 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;',
 let D={bh:[]},U={},V={id:null,comp:0,mode:'st',row:null,br:null},S=null,fail=false;
 // Icons, so a status never depends on color alone: colors wash out in dust and headlamp light.
 const IC={0:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',1:'<path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z" fill="currentColor"/>',2:'<path d="M15 2L8 10l8 4-7 8"/>',3:'<path d="M6 3v18M12 3v18M18 3v18M4 8h16M4 16h16"/>',4:'<path d="M5 5l14 14M19 5L5 19"/>',
-add:'<path d="M12 4v16M4 12h16"/>',undo:'<path d="M9 5L4 10l5 5M4 10h10a6 6 0 0 1 0 12h-3"/>',fwd:'<path d="M9 4l8 8-8 8"/>',sun:'<circle cx="12" cy="12" r="4" fill="currentColor"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/>',moon:'<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="currentColor"/>',back:'<path d="M15 4l-8 8 8 8"/>'};
+add:'<path d="M12 4v16M4 12h16"/>',undo:'<path d="M9 5L4 10l5 5M4 10h10a6 6 0 0 1 0 12h-3"/>',fwd:'<path d="M9 4l8 8-8 8"/>',sun:'<circle cx="12" cy="12" r="4" fill="currentColor"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/>',moon:'<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="currentColor"/>',map:'<circle cx="6" cy="6" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/><circle cx="12" cy="12" r="2"/>',back:'<path d="M15 4l-8 8 8 8"/>'};
 const ic=n=>`<svg class=ic viewBox="0 0 24 24" aria-hidden=true>${IC[n]}</svg>`;
 const save=()=>Data.save(D).then(ok=>{if(fail===ok){fail=!ok;rApp()}});
 const H=()=>D.bh.find(x=>x.id===V.id);
@@ -61,6 +61,9 @@ if(!did)return;
 const q=P(h,k);el.className=cellCls(q)+' hit';el.innerHTML=cellIn(q,b);el.setAttribute('aria-label',cellLbl(q,r,b));
 const u=$('.undo');if(u)u.outerHTML=undoBtn(h);
 if(navigator.vibrate)navigator.vibrate(25);save()}
+// Walk mode picks up where it was left. The place is kept with the device preferences, so it survives a reload.
+const walkAt=h=>{const w=U.walk&&U.walk[h.id];if(!w)return null;const[c,r]=w;return c<h.comps&&r<h.rows&&(c||r)?{c,r}:null};
+function setWalk(h,at){const w={...U.walk};if(at)w[h.id]=at;else delete w[h.id];U.walk=w;Data.savePrefs(U)}
 const comp=h=>V.comp<h.comps?V.comp:0;
 const warn=()=>fail?'<div class=warn role=alert>Not saving on this device. <button class=b data-a=bk>Back up now</button></div>':'';
 const modeSwitch=()=>`<div class=msw role=group aria-label="App mode">${[['field','Field'],['office','Office']].map(([k,l])=>`<button data-a=ui data-m=${k} aria-pressed=${U.ui===k}>${l}</button>`).join('')}</div>`;
@@ -166,13 +169,13 @@ else if(a==='home'){V.id=null;V.br=V.row=null;scrollTo(0,0)}
 else if(a==='tab')V.comp=+d.c;
 else if(a==='mode')V.mode=d.m;
 else if(a==='cell'){const[c,r,b]=d.k.split('.').map(Number);S={t:'pos',ks:[d.k],title:'Comp '+(c+1)+' · Row '+(r+1)+' · Bag '+(b+1)}}
-else if(a==='row'&&U.ui==='field'){V.comp=+d.c;V.row=+d.r}
-else if(a==='walk')V.row=0;
+else if(a==='row'&&U.ui==='field'){V.comp=+d.c;V.row=+d.r;setWalk(h,[V.comp,V.row])}
+else if(a==='walk'){const w=walkAt(h)||{c:0,r:0};V.comp=w.c;V.row=w.r}
 else if(a==='map')V.row=null;
 else if(a==='next'||a==='prev'){
 // Gloves tap twice, and a double tap here would skip a row.
 if(Date.now()-(V.moved||0)<450)return;V.moved=Date.now();
-const s=stepRow(h,a==='next'?1:-1);if(s){V.comp=s.c;V.row=s.r}else{V.row=null;if(visit(h))S={t:'fin'}}scrollTo(0,0)}
+const s=stepRow(h,a==='next'?1:-1);if(s){V.comp=s.c;V.row=s.r;setWalk(h,[s.c,s.r])}else{V.row=null;setWalk(h);if(visit(h))S={t:'fin'}}scrollTo(0,0)}
 else if(a==='row')S={t:'pos',ks:Array.from({length:h.cols},(_,b)=>d.c+'.'+d.r+'.'+b),title:'Comp '+(+d.c+1)+' · Row '+(+d.r+1)+' (all '+h.cols+' bags)'};
 else if(a==='st'){change(h,S.ks,at(h,S.ks)+': '+SL[d.n],()=>setSt(h,S.ks,+d.n));S=null}
 else if(a==='rep'){change(h,S.ks,at(h,S.ks)+': new '+d.t,()=>repl(h,S.ks,d.t));S=null}
@@ -186,7 +189,7 @@ else if(a==='start')S={t:'start'};
 else if(a==='begin'){const g=i=>$('#v_'+i).value.trim(),v={id:uid(),d:g('d')||today(),tech:g('tech'),cust:g('cust')};if(v.d!==today())v.bk=1;
 change(h,[],'started inspection',()=>h.visits.push(v));U.tech=v.tech;Data.savePrefs(U);S=null}
 else if(a==='fin')S={t:'fin'};
-else if(a==='finish'){change(h,[],'finished inspection',()=>{visit(h).end=today()});V.br=V.row=null;S=null}
+else if(a==='finish'){change(h,[],'finished inspection',()=>{visit(h).end=today()});V.br=V.row=null;setWalk(h);S=null}
 else if(a==='visit')S={t:'visit',id:d.id};
 else if(a==='delvisit'){if(!S.cd)S.cd=1;else{const id=S.id;change(h,Object.keys(h.pos).filter(k=>h.pos[k].ev.some(e=>e.vi===id)),'deleted visit',()=>{h.visits=h.visits.filter(v=>v.id!==id);for(const k in h.pos)h.pos[k].ev.forEach(e=>{if(e.vi===id)delete e.vi})});S=null}}
 else if(a==='setorg'){h.org=d.o;V.turned=true;S=null}
@@ -197,7 +200,7 @@ else if(a==='savebh'){const n=i=>$('#f_'+i),cl=v=>Math.max(1,Math.min(30,parseIn
 const o={name:n('name').value.trim()||'Untitled baghouse',site:n('site').value.trim(),comps:Math.min(cl(n('comps').value),12),rows:cl(n('rows').value),cols:cl(n('cols').value),stag:n('stag').checked};
 if(S.id)Object.assign(h,o);else{const x={id:uid(),org:'tl',visits:[],pos:{},...o},i=n('inst').value,m=n('media').value.trim();
 if(i||m)keys(x).forEach(k=>{x.pos[k]={st:0,inst:i,media:m,ev:[]}});D.bh.push(x);V.id=x.id;V.comp=0}S=null}
-else if(a==='delbh'){if(S.cd){D.bh=D.bh.filter(x=>x.id!==V.id);V.id=null;S=null}else S.cd=1}
+else if(a==='delbh'){if(S.cd){D.bh=D.bh.filter(x=>x.id!==V.id);setWalk(h);V.id=null;S=null}else S.cd=1}
 save();render()});
 document.addEventListener('change',e=>{const f=e.target.dataset.v;if(!f||!S||S.t!=='visit')return;const h=H(),x=h.visits.find(v=>v.id===S.id),val=e.target.value.trim();
 if(f==='d'&&!val){e.target.value=x.d;return}

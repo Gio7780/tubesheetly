@@ -110,7 +110,9 @@ input,textarea{display:block;width:100%;margin-top:4px;padding:10px;min-height:4
 /* The bottom bar holds what gets used most, in reach of a thumb. */
 [data-ui=field] .bar{position:sticky;bottom:0;z-index:5;display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:var(--cd);border-top:1px solid var(--bd)}
 [data-ui=field] .acts{display:flex;gap:10px}[data-ui=field] .acts .b{flex:1;min-width:0}
-/* Walk mode */
+[data-ui=field] .acts .p span{line-height:1.15}[data-ui=field] .acts small{display:block;font-size:15px;font-weight:550}
+/* Walk mode. The exit is inverted and says where it goes, so it never looks like the way out of the baghouse. */
+[data-ui=field] .exit{background:var(--tx);border-color:var(--tx);color:var(--bg);padding:0 14px}
 [data-ui=field] .wt{line-height:1.2;min-width:0}[data-ui=field] .wt b{display:block;font-size:26px}[data-ui=field] .wt span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mu);font-size:16px}
 [data-ui=field] .prog{display:flex;gap:4px;padding:10px 12px 0}[data-ui=field] .prog i{flex:1;height:6px;border-radius:3px;background:var(--bd)}[data-ui=field] .prog .past{background:var(--mu)}[data-ui=field] .prog .now{background:var(--ac)}
 [data-ui=field] .wmain{display:grid;align-content:center}
