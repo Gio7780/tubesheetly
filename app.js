@@ -38,17 +38,27 @@ function undo(h){const u=lastUndo(h);if(!u)return;UN.splice(UN.indexOf(u),1);
 u.was.forEach(([k,j])=>{if(j)h.pos[k]=JSON.parse(j);else delete h.pos[k]});V.comp=+u.was[0][0].split('.')[0]}
 const at=(h,ks)=>{const[,r,b]=ks[0].split('.').map(Number);return ks.length===1?`Row ${r+1} bag ${b+1}`:ks.length===h.cols?'Row '+(r+1):ks.length+' bags'};
 const undoBtn=h=>{const u=lastUndo(h);return `<button data-a=undo class="b big undo" ${u?'':'disabled'}>${ic('undo')}<span>Undo${u?`<small>${esc(u.label)}</small>`:''}</span></button>`};
+// Paint: V.br is the picked brush, a status number or 'bag' for a new bag. One tap on a bag applies it.
+// Tapping a bag that already has it does nothing, because gloves often tap twice.
+// Only the tapped bag is redrawn, so fast taps on neighbors never land on a button that was just replaced.
+function paint(h,k,el){const p=P(h,k),t=V.br==='bag'?'new bag':SL[V.br],[,r,b]=k.split('.').map(Number);
+const did=!(V.br==='bag'&&newToday(p))&&change(h,[k],at(h,[k])+': '+t,()=>V.br==='bag'?repl(h,[k],'bag'):setSt(h,[k],V.br));
+if(!did)return;
+const q=P(h,k);el.className=cellCls(q)+' hit';el.innerHTML=cellIn(q,b);el.setAttribute('aria-label',cellLbl(q,r,b));
+const u=$('.undo');if(u)u.outerHTML=undoBtn(h);
+if(navigator.vibrate)navigator.vibrate(25);save()}
 const comp=h=>V.comp<h.comps?V.comp:0;
 const warn=()=>fail?'<div class=warn role=alert>Not saving on this device. <button class=b data-a=bk>Back up now</button></div>':'';
 const modeSwitch=()=>`<div class=msw role=group aria-label="App mode">${[['field','Field'],['office','Office']].map(([k,l])=>`<button data-a=ui data-m=${k} aria-pressed=${U.ui===k}>${l}</button>`).join('')}</div>`;
 const compTabs=(h,c)=>h.comps<2?'':`<div class="seg comps" data-keep=comps>${Array.from({length:h.comps},(_,i)=>`<button class="b${i===c?' on':''}" aria-pressed=${i===c} data-a=tab data-c=${i}>Comp ${i+1}</button>`).join('')}</div>`;
 // Tubesheet positions. cellCls, cellSty and cellIn are separate so one bag can be redrawn in place.
-const cellCls=p=>'cell '+(V.mode==='age'&&U.ui==='office'?'age':'s'+p.st);
+const newToday=p=>{const e=p.ev[p.ev.length-1];return !p.st&&e&&e.t==='bag'&&e.d===today()};
+const cellCls=p=>'cell '+(V.mode==='age'&&U.ui==='office'?'age':'s'+p.st+(newToday(p)?' new':''));
 const cellSty=p=>{if(V.mode!=='age'||U.ui!=='office')return '';
 if(!p.inst)return 'background:var(--bd);border-color:var(--s'+p.st+')';
 const m=(Date.now()-new Date(p.inst))/MO;return 'color:#fff;background:hsl('+(130-130*Math.min(m/36,1))+',60%,38%);border-color:var(--s'+p.st+')'};
-const cellIn=(p,b)=>`<b>${b+1}</b>${p.st?ic(p.st):''}`;
-const cellLbl=(p,r,b)=>`Row ${r+1}, bag ${b+1}: ${SL[p.st]}`;
+const cellIn=(p,b)=>`<b>${b+1}</b>${p.st?ic(p.st):newToday(p)?ic('add'):''}`;
+const cellLbl=(p,r,b)=>`Row ${r+1}, bag ${b+1}: ${SL[p.st]}${newToday(p)?', new bag today':''}`;
 function grid(h,c){let g='';
 for(let r=0;r<h.rows;r++){g+=`<div class=row><button class=rl data-a=row data-c=${c} data-r=${r} aria-label="Row ${r+1}">R${r+1}</button><div class="cells${h.stag&&r%2?' off':''}">`;
 for(let b=0;b<h.cols;b++){const k=c+'.'+r+'.'+b,p=P(h,k);g+=`<button class="${cellCls(p)}" style="${cellSty(p)}" data-a=cell data-k=${k} aria-label="${cellLbl(p,r,b)}">${cellIn(p,b)}</button>`}g+='</div></div>'}
@@ -94,10 +104,12 @@ document.addEventListener('click',e=>{
 if(e.target.id==='sheet'){S=null;rSheet();return}
 const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a,d=t.dataset,h=V.id&&H(),wc=V.conf;
 if(a!=='repflag')V.conf=0;
+if(a==='cell'&&V.br!=null&&U.ui==='field'){paint(h,d.k,t);return}
 if(a==='step'){const i=$('#f_'+d.f);i.value=Math.max(1,Math.min(+i.max,(parseInt(i.value)||1)+ +d.n));pv();return}
 if(a==='ui')setUI(d.m);
 else if(a==='open'){V.id=d.id;V.comp=0;scrollTo(0,0)}
-else if(a==='home'){V.id=null;scrollTo(0,0)}
+else if(a==='brush'){const n=d.n==='bag'?'bag':+d.n;V.br=V.br===n?null:n}
+else if(a==='home'){V.id=null;V.br=null;scrollTo(0,0)}
 else if(a==='tab')V.comp=+d.c;
 else if(a==='mode')V.mode=d.m;
 else if(a==='cell'){const[c,r,b]=d.k.split('.').map(Number);S={t:'pos',ks:[d.k],title:'Comp '+(c+1)+' · Row '+(r+1)+' · Bag '+(b+1)}}
