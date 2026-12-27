@@ -7,7 +7,7 @@ function officeList(){
   const all=D.bh.map(h=>({h,s:stats(h)})).sort((a,b)=>b.s.f/b.s.n-a.s.f/a.s.n),sum=f=>all.reduce((n,x)=>n+x.s[f],0);
   const rows=all.map(({h,s})=>{const v=lastVisit(h);
     return `<tr><td><button class=lnk data-a=open data-id="${esc(h.id)}">${esc(h.name)}</button><div class=mu>${esc(h.site)}</div></td><td class=num>${s.n}</td><td class=num>${s.f}</td><td class=num>${pct(s.f,s.n)}</td><td class=num>${s.bags}</td><td class=num>${s.cages}</td><td class=num>${mo(s.avg)}</td><td>${v?esc(nice(v.d))+(v.end?'':' (in progress)'):'<span class=mu>None yet</span>'}</td></tr>`}).join('');
-  return `<header><b class=brand>Tubesheetly</b><span class=sp></span>${modeSwitch()}<button data-a=bk class=b>Backup</button><button data-a=new class="b p">New baghouse</button></header>${warn()}
+  return `<header><b class=brand>Tubesheetly</b><span class=sp></span>${themeBtn()}${modeSwitch()}<button data-a=bk class=b>Backup</button><button data-a=new class="b p">New baghouse</button></header>${warn()}
 <main class=wide-main>${rows?`${kpis([['Baghouses',D.bh.length],['Bags tracked',sum('n').toLocaleString()],['Open faults',sum('f'),pct(sum('f'),sum('n'))+' of all bags'],['Bags to replace',sum('bags')],['Cages to replace',sum('cages')]])}
 <section class=card><h2>Baghouses, worst fault rate first</h2><div class=tw data-keep=list><table><thead><tr><th>Baghouse<th class=num>Bags<th class=num>Open faults<th class=num>Fault rate<th class=num>Bags needed<th class=num>Cages needed<th class=num>Average age<th>Last visit</thead><tbody>${rows}</tbody></table></div></section>`
 :'<p class=nt>No baghouses yet. Tap New baghouse to add one.</p>'}
@@ -27,7 +27,7 @@ function officeDetail(h){
     :SL.map((l,i)=>i?`<span><i style="background:var(--s${i})"></i>${l}</span>`:'<span><i class=ok></i>OK</span>').join('');
   const flagged=s.flag.map(k=>{const p=P(h,k),[x,r,b]=k.split('.').map(Number);
     return `<tr><td><button class=lnk data-a=cell data-k=${k}>${h.comps>1?`Comp ${x+1}, `:''}row ${r+1}, bag ${b+1}</button></td><td><span class="st s${p.st}">${ic(p.st)}${SL[p.st]}</span></td><td>${p.inst?esc(nice(p.inst)):'<span class=mu>Not set</span>'}</td><td class=num>${mo(months(p))}</td><td>${esc(p.media)||'<span class=mu>Not set</span>'}</td><td>${esc(p.note)}</td></tr>`}).join('');
-  return `<header><button data-a=home class=b aria-label="Back to baghouses">${ic('back')}</button><div class=ttl><b>${esc(h.name)}</b><span class=mu>${esc(h.site)}</span></div><span class=sp></span>${undoBtn(h)}${visit(h)?'<button data-a=fin class="b p">Finish inspection</button>':'<button data-a=start class="b p">Start inspection</button>'}<button data-a=edit class=b>Edit</button>${modeSwitch()}</header>${warn()}
+  return `<header><button data-a=home class=b aria-label="Back to baghouses">${ic('back')}</button><div class=ttl><b>${esc(h.name)}</b><span class=mu>${esc(h.site)}</span></div><span class=sp></span>${undoBtn(h)}${visit(h)?'<button data-a=fin class="b p">Finish inspection</button>':'<button data-a=start class="b p">Start inspection</button>'}<button data-a=edit class=b>Edit</button>${themeBtn()}${modeSwitch()}</header>${warn()}
 <main class=wide-main>
 ${kpis([['Open faults',s.f,`${pct(s.f,s.n)} of ${s.n} bags`],['Average bag age',mo(s.avg),s.old==null?'Add install dates to track age':`Oldest is ${mo(s.old)}`],['Plugged',s.plugs,'Positions out of service'],['Last visit',v?esc(nice(v.d)):'None yet',v?esc(v.tech):'']])}
 <div class=split>

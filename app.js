@@ -7,7 +7,7 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;',
 let D={bh:[]},U={},V={id:null,comp:0,mode:'st',row:null,br:null},S=null,fail=false;
 // Icons, so a status never depends on color alone: colors wash out in dust and headlamp light.
 const IC={0:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',1:'<path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z" fill="currentColor"/>',2:'<path d="M15 2L8 10l8 4-7 8"/>',3:'<path d="M6 3v18M12 3v18M18 3v18M4 8h16M4 16h16"/>',4:'<path d="M5 5l14 14M19 5L5 19"/>',
-add:'<path d="M12 4v16M4 12h16"/>',undo:'<path d="M9 5L4 10l5 5M4 10h10a6 6 0 0 1 0 12h-3"/>',fwd:'<path d="M9 4l8 8-8 8"/>',back:'<path d="M15 4l-8 8 8 8"/>'};
+add:'<path d="M12 4v16M4 12h16"/>',undo:'<path d="M9 5L4 10l5 5M4 10h10a6 6 0 0 1 0 12h-3"/>',fwd:'<path d="M9 4l8 8-8 8"/>',sun:'<circle cx="12" cy="12" r="4" fill="currentColor"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/>',moon:'<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="currentColor"/>',back:'<path d="M15 4l-8 8 8 8"/>'};
 const ic=n=>`<svg class=ic viewBox="0 0 24 24" aria-hidden=true>${IC[n]}</svg>`;
 const save=()=>Data.save(D).then(ok=>{if(fail===ok){fail=!ok;rApp()}});
 const H=()=>D.bh.find(x=>x.id===V.id);
@@ -142,7 +142,14 @@ wlBusy=true;try{WL=await navigator.wakeLock.request('screen')}catch(e){WL=null}w
 if(WL&&!want()){WL.release().catch(()=>{});WL=null}}
 document.addEventListener('visibilitychange',awake);
 document.addEventListener('click',awake);
-function setUI(m){U.ui=m;awake();document.documentElement.dataset.ui=m;$('meta[name=theme-color]').content=m==='field'?'#0a0c0d':'#0f766e';Data.savePrefs(U)}
+// Light or dark is picked per mode: a tech may want field dark and the office PC light.
+// Until someone picks, field is dark and office follows the computer. Picking what the default is anyway clears the choice.
+const sysDark=matchMedia('(prefers-color-scheme:dark)');
+const themeDef=()=>U.ui==='field'||sysDark.matches?'dark':'light',theme=()=>U.theme&&U.theme[U.ui]||themeDef();
+function setTheme(){document.documentElement.dataset.theme=theme();$('meta[name=theme-color]').content=theme()==='dark'?'#171b1d':U.ui==='field'?'#eef2f3':'#ffffff'}
+const themeBtn=()=>{const to=theme()==='dark'?'light':'dark';return `<button class="b sq" data-a=theme aria-label="Switch to ${to} screen" title="Switch to ${to} screen">${ic(to==='light'?'sun':'moon')}</button>`};
+sysDark.addEventListener('change',()=>{setTheme();rApp()});
+function setUI(m){U.ui=m;awake();document.documentElement.dataset.ui=m;setTheme();Data.savePrefs(U)}
 const rSheet=()=>{$('#sheet').innerHTML=S?sheet():'';$('#sheet').className=S?'on':'';pv()};
 const render=()=>{rApp();rSheet()};
 document.addEventListener('click',e=>{
@@ -152,6 +159,7 @@ if(a!=='repflag')V.conf=0;
 if(a==='cell'&&V.br!=null&&U.ui==='field'){paint(h,d.k,t);return}
 if(a==='step'){const i=$('#f_'+d.f);i.value=Math.max(1,Math.min(+i.max,(parseInt(i.value)||1)+ +d.n));pv();return}
 if(a==='ui')setUI(d.m);
+else if(a==='theme'){const to=theme()==='dark'?'light':'dark';U.theme={...U.theme,[U.ui]:to===themeDef()?undefined:to};setTheme();Data.savePrefs(U)}
 else if(a==='open'){V.id=d.id;V.comp=0;V.br=V.row=null;scrollTo(0,0)}
 else if(a==='brush'){const n=d.n==='bag'?'bag':+d.n;V.br=V.br===n?null:n}
 else if(a==='home'){V.id=null;V.br=V.row=null;scrollTo(0,0)}

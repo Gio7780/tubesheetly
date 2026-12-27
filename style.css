@@ -1,14 +1,14 @@
 /* Tubesheetly. Shared rules first, then field mode, then office mode.
-   Field mode is always dark: OK bags stay dim and only the faults light up.
-   Office mode follows the light or dark setting of the computer. */
-:root{color-scheme:light dark;--bg:#eceff0;--cd:#fff;--tx:#12171a;--mu:#4f5b60;--bd:#c8d0d3;--ac:#0f766e;--on:#fff;--rg:#a9b4b8;--wn:#b42318;
---s0:#2f9e5b;--s1:#bccd00;--s2:#d42a38;--s3:#f08c00;--s4:#3b82e6;--ink:#0a0c0d;--a0:#6fbdb2;--a1:#3f978c;--a2:#1b7268;--a3:#0a4a43;--ai:#fff;
+   app.js sets data-ui (field or office) and data-theme (light or dark) on the root.
+   In the dark, OK bags stay dim and only the faults light up. */
+:root{color-scheme:light;--bg:#eceff0;--cd:#fff;--tx:#12171a;--mu:#4f5b60;--bd:#c8d0d3;--ac:#0f766e;--on:#fff;--rg:#a9b4b8;--wn:#b42318;
+--s0:#2f9e5b;--s1:#bccd00;--s2:#d42a38;--s3:#f08c00;--s4:#3b82e6;--ink:#0a0c0d;--a0:#6fbdb2;--a1:#3f978c;--a2:#1b7268;--a3:#0a4a43;--ai:#fff;--edge:rgba(0,0,0,.45);
 --cell:38px;--gap:5px;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){:root:not([data-ui=field]){--bg:#0e1112;--cd:#171c1e;--tx:#eef2f1;--mu:#9caaae;--bd:#2f383c;--ac:#5eead4;--on:#04211c;--rg:#566268;--wn:#ff8a80;
+:root[data-theme=dark]{color-scheme:dark;--bg:#0e1112;--cd:#171c1e;--tx:#eef2f1;--mu:#9caaae;--bd:#2f383c;--ac:#5eead4;--on:#04211c;--rg:#566268;--wn:#ff8a80;--edge:transparent;
 --s0:#3ddc84;--s1:#d8f43c;--s2:#ff5a52;--s3:#ffa726;--s4:#5aa9ff;--a0:#2b6e66;--a1:#38968b;--a2:#4fc4b6;--a3:#a4f7ea;--ai:#0a0c0d}
-.cell.a0{color:#fff!important}}
-:root[data-ui=field]{color-scheme:dark;--bg:#0a0c0d;--cd:#171b1d;--tx:#f6f8f4;--mu:#adb8bb;--bd:#3a4449;--ac:#5eead4;--on:#04211c;--rg:#59656b;--wn:#ff8a80;
---s0:#3ddc84;--s1:#d8f43c;--s2:#ff5a52;--s3:#ffa726;--s4:#5aa9ff;--gap:8px}
+/* Field mode pushes both themes further apart: near black for the dark, plain white for the sun on the roof. */
+:root[data-ui=field]{--gap:8px;--bg:#fff;--cd:#eef2f3;--tx:#0a0c0d;--mu:#3f4a4f;--bd:#aab5b9;--rg:#6b777c}
+:root[data-ui=field][data-theme=dark]{--bg:#0a0c0d;--cd:#171b1d;--tx:#f6f8f4;--mu:#adb8bb;--bd:#3a4449;--rg:#59656b}
 html{scroll-padding-top:env(safe-area-inset-top,0px);background:var(--bg);-webkit-text-size-adjust:100%}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -22,6 +22,7 @@ h1{font-size:20px;line-height:1.2;margin:0}
 .mu{color:var(--mu);font-size:14px}.nt{font-size:15px}
 .ic{width:1.25em;height:1.25em;flex:none;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .b{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 14px;border:1.5px solid var(--bd);background:var(--cd);color:var(--tx);border-radius:10px;font-weight:650;white-space:nowrap}
+.b.sq{width:44px;padding:0}
 .b:active{transform:translateY(1px)}
 .b.p{background:var(--ac);border-color:var(--ac);color:var(--on)}.b.d{color:var(--wn);border-color:currentColor}
 .b.on{border-color:var(--ac);box-shadow:inset 0 0 0 1.5px var(--ac)}
@@ -40,7 +41,7 @@ h1{font-size:20px;line-height:1.2;margin:0}
 .cells.off{padding:0 0 0 calc((var(--cell) + var(--gap))/2)}
 .cell{display:flex;flex-direction:column;align-items:center;justify-content:center;width:var(--cell);height:var(--cell);flex:none;padding:0;border-radius:50%;border:2px solid var(--rg);background:none;color:var(--mu);font-size:calc(var(--cell)*.32);line-height:1;font-variant-numeric:tabular-nums}
 .cell b{font-weight:700}.cell .ic{width:1.15em;height:1.15em;margin-top:.06em}
-.cell.s1,.cell.s2,.cell.s3,.cell.s4{color:var(--ink);border-color:transparent}
+.cell.s1,.cell.s2,.cell.s3,.cell.s4{color:var(--ink);border-color:var(--edge)}
 .cell.s1{background:var(--s1)}.cell.s2{background:var(--s2)}.cell.s3{background:var(--s3)}.cell.s4{background:var(--s4)}
 .cell.age{border-width:3px}
 .rl{position:sticky;left:0;z-index:1;box-shadow:0 0 0 2px var(--bg);width:42px;height:var(--cell);border:0;padding:0;background:var(--bg);color:var(--mu);font-weight:700;flex:none}
@@ -51,7 +52,7 @@ h1{font-size:20px;line-height:1.2;margin:0}
 .st.s0 .ic{background:var(--s0)}.st.s1 .ic{background:var(--s1)}.st.s2 .ic{background:var(--s2)}.st.s3 .ic{background:var(--s3)}.st.s4 .ic{background:var(--s4)}
 .st.s0{--c:var(--s0)}.st.s1{--c:var(--s1)}.st.s2{--c:var(--s2)}.st.s3{--c:var(--s3)}.st.s4{--c:var(--s4)}
 /* The swatch for "new bag" uses the accent, on the map and on the buttons. */
-.st.sbag{--c:var(--ac)}.st.sbag .ic{background:var(--ac)}
+.st.sbag{--c:var(--ac)}.st.sbag .ic{background:var(--ac);color:var(--on)}
 .cell.new{border-color:var(--ac);color:var(--ac)}
 .st.cur{border-color:var(--c);box-shadow:inset 0 0 0 2px var(--c)}
 
@@ -121,7 +122,7 @@ input,textarea{display:block;width:100%;margin-top:4px;padding:10px;min-height:4
 [data-ui=field] .say{margin:0;color:var(--mu);font-size:17px}[data-ui=field] .say b{color:var(--tx)}
 [data-ui=field] .brs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 [data-ui=field] .brs .b{padding:0 6px;gap:6px;font-size:16px}[data-ui=field] .brs .ic{width:1.75em;height:1.75em}
-[data-ui=field] .brs .pick{background:var(--c);border-color:var(--c);color:var(--ink)}[data-ui=field] .brs .pick .ic{background:none}
+[data-ui=field] .brs .pick{background:var(--c);border-color:var(--c);color:var(--ink)}[data-ui=field] .brs .pick .ic{background:none}[data-ui=field] .brs .sbag.pick{color:var(--on)}
 @media(min-width:760px){[data-ui=field] .brs{grid-template-columns:repeat(6,minmax(0,1fr))}[data-ui=field] .brs .b{min-height:72px;padding:0 12px;font-size:18px}}
 [data-ui=field] .undo{justify-content:flex-start;white-space:normal;padding:4px 14px}[data-ui=field] .undo small{font-size:15px;line-height:1.2;max-width:none;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
 [data-ui=field] #app{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
@@ -138,7 +139,7 @@ tbody tr:last-child td{border-bottom:0}.num{text-align:right}td.num,th.num{text-
 .lnk{border:0;background:none;padding:0;min-height:28px;color:var(--ac);font-weight:650;text-decoration:underline;text-underline-offset:3px;white-space:nowrap;text-align:left}
 .leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--mu)}.leg i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}.leg .ok{border:2px solid var(--rg)}
 .a0{background:var(--a0)}.a1{background:var(--a1)}.a2{background:var(--a2)}.a3{background:var(--a3)}.an{background:var(--bd)}
-.cell.age{border-color:transparent;color:var(--ink)}.cell.a2,.cell.a3{color:var(--ai)}.cell.an{color:var(--tx)}
+.cell.age{border-color:transparent;color:var(--ink)}[data-theme=dark] .cell.a0{color:#fff}.cell.a2,.cell.a3{color:var(--ai)}.cell.an{color:var(--tx)}
 .wide-main{max-width:1360px;width:100%;padding:16px}
 .ttl{min-width:0;line-height:1.25}.ttl b,.ttl span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 :root[data-ui=office] header .undo{min-height:44px}

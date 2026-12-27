@@ -3,14 +3,14 @@
 
 function fieldList(){
   const cards=D.bh.map(h=>`<button class=fcard data-a=open data-id=${h.id}><b>${esc(h.name)}</b>${h.site?`<span>${esc(h.site)}</span>`:''}${visit(h)?'<span class=open>Inspection in progress</span>':''}</button>`).join('');
-  return `<header><b class=brand>Tubesheetly</b><span class=sp></span>${modeSwitch()}</header>${warn()}
+  return `<header><b class=brand>Tubesheetly</b><span class=sp></span>${themeBtn()}${modeSwitch()}</header>${warn()}
 <main class=flist><h1>Pick a baghouse</h1>${cards||'<p class="mu nt">No baghouses on this device yet.</p>'}
 <button class="b big" data-a=new>${ic('add')}New baghouse</button></main>`}
 
 function fieldDetail(h){
   if(V.row!=null)return fieldWalk(h);
   const c=comp(h);
-  return `<header><button data-a=home class="b sq" aria-label="Back to baghouses">${ic('back')}</button><b class=t>${esc(h.name)}</b></header>${warn()}
+  return `<header><button data-a=home class="b sq" aria-label="Back to baghouses">${ic('back')}</button><b class=t>${esc(h.name)}</b><span class=sp></span>${themeBtn()}</header>${warn()}
 ${strip(h)}
 ${compTabs(h,c)}
 <main class=fmain><div class=grid data-keep=map>${grid(h,c)}</div>
