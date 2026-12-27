@@ -13,7 +13,7 @@ const save=()=>Data.save(D).then(ok=>{if(fail===ok){fail=!ok;rApp()}});
 const H=()=>D.bh.find(x=>x.id===V.id);
 const P=(h,k)=>h.pos[k]||{st:0,ev:[]},E=(h,k)=>h.pos[k]||(h.pos[k]={st:0,ev:[]});
 const keys=h=>{const a=[];for(let c=0;c<h.comps;c++)for(let r=0;r<h.rows;r++)for(let b=0;b<h.cols;b++)a.push(c+'.'+r+'.'+b);return a};
-function demo(){const h={id:uid(),name:'Demo baghouse (sample data)',site:'Sample cement plant',comps:2,rows:6,cols:10,stag:true,org:'tl',rot:0,walk:[],visits:[],pos:{}};
+function demo(){const h={id:uid(),name:'Demo baghouse (sample data)',site:'Sample cement plant',comps:2,rows:6,cols:10,stag:true,org:'tl',rot:0,walk:[],inlet:'',visits:[],pos:{}};
 const F={'0.0.1':1,'0.0.2':2,'0.0.3':2,'0.0.4':1,'0.0.6':1,'0.0.8':2,'0.3.9':1,'1.4.6':3,'1.5.9':4};
 keys(h).forEach(k=>{const[c,r,b]=k.split('.').map(Number),m=(r===0?30:6)+((c*7+r*3+b*5)%14),st=F[k]||0;
 h.pos[k]={st,inst:new Date(Date.now()-m*MO).toISOString().slice(0,10),media:'PTFE felt 16 oz',ev:st?[{d:today(),t:'status',st}]:[]}});return h}
@@ -24,7 +24,7 @@ const months=p=>p.inst?Math.max(0,(Date.now()-new Date(p.inst))/MO):null,band=m=
 function stats(h){const s={n:0,f:0,type:[0,0,0,0,0],row:Array(h.rows).fill(0),ages:[0,0,0,0,0],flag:[],age:0,an:0,old:null};
 for(const k of keys(h)){const p=P(h,k),m=months(p);s.n++;s.type[p.st]++;if(p.st)s.flag.push(k);if(p.st>0&&p.st<4){s.f++;s.row[+k.split('.')[1]]++}
 if(p.st!==4){if(m==null)s.ages[4]++;else{s.age+=m;s.an++;s.ages[band(m)]++;if(s.old==null||m>s.old)s.old=m}}}
-s.bags=s.type[1]+s.type[2];s.cages=s.type[3];s.plugs=s.type[4];s.r1=s.row[0];s.avg=s.an?s.age/s.an:null;return s}
+s.bags=s.type[1]+s.type[2];s.cages=s.type[3];s.plugs=s.type[4];s.avg=s.an?s.age/s.an:null;return s}
 const mo=m=>m==null?'No dates':m.toFixed(0)+' mo';
 // Visits. The open visit is the one without an end date, and every change made while it is open belongs to it.
 // A visit entered later from paper notes (bk) puts its own date on the changes. Otherwise a change is dated today.
@@ -206,7 +206,7 @@ else if(a==='cp'){const x=$('#bk');x.select();try{document.execCommand('copy')}c
 else if(a==='imp'){try{D=Data.importText($('#bk').value);UN=[];V.id=null;S=null}catch(x){$('#msg').textContent=x.message;return}}
 else if(a==='savebh'){const n=i=>$('#f_'+i),cl=v=>Math.max(1,Math.min(30,parseInt(v)||1));
 const o={name:n('name').value.trim()||'Untitled baghouse',site:n('site').value.trim(),comps:Math.min(cl(n('comps').value),12),rows:cl(n('rows').value),cols:cl(n('cols').value),stag:n('stag').checked};
-if(S.id)change(h,[],'edited baghouse',()=>Object.assign(h,o));else{const x={id:uid(),org:'tl',rot:0,walk:[],visits:[],pos:{},...o},i=n('inst').value,m=n('media').value.trim();
+if(S.id)change(h,[],'edited baghouse',()=>Object.assign(h,o));else{const x={id:uid(),org:'tl',rot:0,walk:[],inlet:'',visits:[],pos:{},...o},i=n('inst').value,m=n('media').value.trim();
 if(i||m)keys(x).forEach(k=>{x.pos[k]={st:0,inst:i,media:m,ev:[]}});D.bh.push(x);V.id=x.id;V.comp=0}S=null}
 else if(a==='delbh'){if(S.cd){D.bh=D.bh.filter(x=>x.id!==V.id);setWalk(h);V.id=null;S=null}else S.cd=1}
 save();render()});

@@ -38,8 +38,9 @@ ${compTabs(h,c)}<div class=grid data-keep=map>${grid(h,c)}</div><div class=leg>$
 <section class=card><h2>Parts needed</h2><div class=bom><div><b>${s.bags}</b><span class=mu>Bags</span></div><div><b>${s.cages}</b><span class=mu>Cages</span></div></div>
 <button class="b wide" data-a=repflag ${s.f?'':'disabled'}>${V.conf?'Tap again to confirm':'Mark all as replaced'}</button></section></div>
 </div>
+${patternCard(h)}
 <div class=pair>
-<section class=card><h2>Open faults by row${h.comps>1?', all compartments':''}</h2>${s.f>=2&&s.r1/s.f>0.5?`<p class=hint>${Math.round(100*s.r1/s.f)}% of faults are in row 1. That can mean dust abrasion at the inlet baffle. Worth a check.</p>`:''}
+<section class=card><h2>Open faults by row${h.comps>1?', all compartments':''}</h2>
 ${cols(s.row.map((n,i)=>[i+1,n,'Row '+(i+1)]),'Row','Open faults')}</section>
 <section class=card><h2>Bags by age</h2>${cols([...BANDS.map((b,i)=>[['&lt;1 yr','1–2 yr','2–3 yr','3+ yr'][i],s.ages[i],b[1]]),['No date',s.ages[4],'No install date']],'Age','Bags')}</section>
 </div>
