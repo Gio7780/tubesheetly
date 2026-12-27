@@ -42,7 +42,7 @@ function officeDetail(h){
 <main class=wide-main data-sec=${sec}>
 <div ${part('sum')}>${kpis([['Open faults',s.f,`${pct(s.f,s.n)} of ${s.n} bags`],['Average bag age',mo(s.avg),s.old==null?'Add install dates to track age':`Oldest is ${mo(s.old)}`],['Plugged',s.plugs,'Positions out of service'],['Last visit',v?esc(nice(v.d)):'None yet',v?esc(v.tech):'']])}</div>
 <div class=split>
-<section class=card ${part('map')}><div class=mh><h2>Tubesheet</h2><div class=msw role=group aria-label="Color the map by">${[['st','Faults'],['age','Bag age']].map(([k,l])=>`<button data-a=mode data-m=${k} aria-pressed=${V.mode===k}>${l}</button>`).join('')}</div><button class="b lo" data-a=setup>Set up map</button></div>
+<section class=card ${part('map')}><div class=mh><h2>Tubesheet</h2><div class=msw role=group aria-label="Color the map by">${[['st','Faults'],['age','Bag age']].map(([k,l])=>`<button data-a=mode data-m=${k} aria-pressed=${V.mode===k}>${l}</button>`).join('')}</div><button class=b data-a=setup>Set up map</button></div>
 ${compTabs(h,c)}<div class=grid data-keep=map>${grid(h,c)}</div><div class=leg>${leg}</div>
 <p class=mu>Tap a bag to set status, dates and notes. Tap a row label to update the whole row.</p></section>
 <div ${part('sum')}><section class=card><h2>Flagged bags by type</h2>${typeBars(s)}</section>
