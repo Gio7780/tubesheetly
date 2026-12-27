@@ -4,10 +4,10 @@ const SL=['OK','UV leak','Torn bag','Damaged cage','Plugged'],MO=2.63e9;
 const $=s=>document.querySelector(s),today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)},uid=()=>Math.random().toString(36).slice(2,9);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 // D: saved data. U: this device's preferences. V: what is on screen. S: the open sheet.
-let D={bh:[]},U={},V={id:null,comp:0,mode:'st',row:null,br:null},S=null,fail=false;
+let D={bh:[]},U={},V={id:null,comp:0,mode:'st',sec:'sum',row:null,br:null},S=null,fail=false;
 // Icons, so a status never depends on color alone: colors wash out in dust and headlamp light.
 const IC={0:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',1:'<path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z" fill="currentColor"/>',2:'<path d="M15 2L8 10l8 4-7 8"/>',3:'<path d="M6 3v18M12 3v18M18 3v18M4 8h16M4 16h16"/>',4:'<path d="M5 5l14 14M19 5L5 19"/>',
-add:'<path d="M12 4v16M4 12h16"/>',undo:'<path d="M9 5L4 10l5 5M4 10h10a6 6 0 0 1 0 12h-3"/>',fwd:'<path d="M9 4l8 8-8 8"/>',sun:'<circle cx="12" cy="12" r="4" fill="currentColor"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/>',moon:'<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="currentColor"/>',map:'<circle cx="6" cy="6" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/><circle cx="12" cy="12" r="2"/>',pen:'<path d="M4 20l1-4L16 5l3 3L8 19z"/>',you:'<circle cx="12" cy="6" r="3.5" fill="currentColor"/><path d="M5 21c0-5 3-8 7-8s7 3 7 8" fill="currentColor"/>',lr:'<path d="M3 12h18M7 7l-4 5 4 5M17 7l4 5-4 5"/>',ud:'<path d="M12 3v18M7 7l5-4 5 4M7 17l5 4 5-4"/>',up:'<path d="M4 15l8-8 8 8"/>',down:'<path d="M4 9l8 8 8-8"/>',back:'<path d="M15 4l-8 8 8 8"/>'};
+add:'<path d="M12 4v16M4 12h16"/>',undo:'<path d="M9 5L4 10l5 5M4 10h10a6 6 0 0 1 0 12h-3"/>',fwd:'<path d="M9 4l8 8-8 8"/>',sun:'<circle cx="12" cy="12" r="4" fill="currentColor"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/>',moon:'<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="currentColor"/>',map:'<circle cx="6" cy="6" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/><circle cx="12" cy="12" r="2"/>',pen:'<path d="M4 20l1-4L16 5l3 3L8 19z"/>',you:'<circle cx="12" cy="6" r="3.5" fill="currentColor"/><path d="M5 21c0-5 3-8 7-8s7 3 7 8" fill="currentColor"/>',lr:'<path d="M3 12h18M7 7l-4 5 4 5M17 7l4 5-4 5"/>',ud:'<path d="M12 3v18M7 7l5-4 5 4M7 17l5 4 5-4"/>',more:'<path d="M5 12h.01M12 12h.01M19 12h.01"/>',up:'<path d="M4 15l8-8 8 8"/>',down:'<path d="M4 9l8 8 8-8"/>',back:'<path d="M15 4l-8 8 8 8"/>'};
 const ic=n=>`<svg class=ic viewBox="0 0 24 24" aria-hidden=true>${IC[n]}</svg>`;
 const save=()=>Data.save(D).then(ok=>{if(fail===ok){fail=!ok;rApp()}});
 const H=()=>D.bh.find(x=>x.id===V.id);
@@ -129,7 +129,7 @@ return `<div class=sh><div class=hd><b>Backup and restore</b><button data-a=clos
 <textarea id=bk rows=6>${esc(Data.exportText(D))}</textarea><div class=two><button class=b data-a=cp>Copy all</button><button class=b data-a=imp>Restore from text</button></div></details></div>`}
 // Look inside a backup first. Nothing changes until the user confirms.
 function checkBk(t){try{S={t:'bk',imp:{t,d:Data.checkText(t)}};rSheet()}catch(x){$('#msg').textContent=x.message}}
-function sheet(){const h=H();if(S.t==='start')return startSheet(h);if(S.t==='fin')return finSheet(h);if(S.t==='visit')return visitSheet(h);if(S.t==='map')return mapSheet(h);
+function sheet(){const h=V.id&&H();if(S.t==='more')return moreSheet(h);if(S.t==='start')return startSheet(h);if(S.t==='fin')return finSheet(h);if(S.t==='visit')return visitSheet(h);if(S.t==='map')return mapSheet(h);
 if(S.t==='pos'&&U.ui==='field')return fieldPos();
 if(S.t==='pos'){const ks=S.ks,one=ks.length===1,p=P(h,ks[0]);
 const hist=one?'<b>History</b>'+(p.ev.slice(-8).reverse().map(e=>`<div class=mu>${e.d} · ${e.t==='status'?SL[e.st]:e.t==='bag'?'Bag replaced':'Cage replaced'}${who(h,e)}</div>`).join('')||'<div class=mu>No events yet</div>'):'';
@@ -190,13 +190,15 @@ const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a,d=t.datase
 if(a!=='repflag')V.conf=0;
 if(a==='cell'&&V.br!=null&&U.ui==='field'){paint(h,d.k,t);return}
 if(a==='step'){const i=$('#f_'+d.f);i.value=Math.max(1,Math.min(+i.max,(parseInt(i.value)||1)+ +d.n));pv();return}
-if(a==='ui')setUI(d.m);
-else if(a==='theme'){const to=theme()==='dark'?'light':'dark';U.theme={...U.theme,[U.ui]:to===themeDef()?undefined:to};setTheme();Data.savePrefs(U)}
-else if(a==='open'){V.id=d.id;V.comp=0;V.br=V.row=null;scrollTo(0,0)}
+if(a==='ui'){setUI(d.m);S=null}
+else if(a==='theme'){const to=theme()==='dark'?'light':'dark';U.theme={...U.theme,[U.ui]:to===themeDef()?undefined:to};setTheme();Data.savePrefs(U);S=null}
+else if(a==='open'){V.id=d.id;V.comp=0;V.sec='sum';V.br=V.row=null;scrollTo(0,0)}
 else if(a==='brush'){const n=d.n==='bag'?'bag':+d.n;V.br=V.br===n?null:n}
 else if(a==='home'){V.id=null;V.br=V.row=null;scrollTo(0,0)}
 else if(a==='tab')V.comp=+d.c;
 else if(a==='mode')V.mode=d.m;
+else if(a==='sec'){V.sec=d.m;scrollTo(0,0)}
+else if(a==='more')S={t:'more'};
 else if(a==='cell'){const[c,r,b]=d.k.split('.').map(Number);S={t:'pos',ks:[d.k],title:'Comp '+(c+1)+' · Row '+(r+1)+' · Bag '+(b+1)}}
 else if(a==='row'&&U.ui==='field'){V.comp=+d.c;V.row=+d.r;setWalk(h,[V.comp,V.row])}
 else if(a==='walk'){const w=walkAt(h)||{c:0,r:0};V.comp=w.c;V.row=w.r}
@@ -251,7 +253,9 @@ const[v,l]=t.dataset.tip.split('|'),b=document.createElement('b');b.textContent=
 const r=t.getBoundingClientRect(),w=tip.offsetWidth,y=r.top-tip.offsetHeight-8;
 tip.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px';tip.style.top=(y<8?r.bottom+8:y)+'px'}
 ['pointerover','focusin'].forEach(t=>document.addEventListener(t,showTip));
-['scroll','click'].forEach(t=>document.addEventListener(t,()=>{tip.hidden=true},true));
+document.addEventListener('scroll',()=>{tip.hidden=true},true);
+// A tap ends with a click. On a chart bar the label stays up, on a button the tap did something else.
+document.addEventListener('click',e=>{const t=e.target.closest('[data-tip]');if(t&&!t.dataset.a)showTip(e);else tip.hidden=true},true);
 addEventListener('resize',()=>{if(V.row!=null&&!S)rApp()});
 Promise.all([Data.load(),Data.loadPrefs()]).then(([s,u])=>{D=s;U=u;
 // First run: touch devices start in field mode, a PC with a mouse starts in office mode.

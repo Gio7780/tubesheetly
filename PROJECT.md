@@ -26,6 +26,7 @@ The storage key `bhm.v1` must never change. Renaming it would hide users' saved 
 - Field: for the tech inside the baghouse. Dark by default, one job per screen, no stats and no history. Nothing that gets tapped is under 56px. If a feature needs reading or typing, it belongs in office mode.
 - Field mode keeps the screen on (Screen Wake Lock). It needs HTTPS or localhost.
 - Office: for planning and quoting. Stats, dates, notes, history, backup. Follows the light or dark setting of the computer by default.
+- Office mode on a phone (under 760 wide) shows one part at a time: Summary, Map, Bags, Visits. Tables turn into cards, and lesser actions sit under the ... button. Wider screens show everything at once.
 - In field mode a baghouse can be edited by tapping its name. Deleting one is office only, because a gloved tap should never be able to do it.
 - Light or dark can be switched in both modes. Each mode remembers its own choice on that device.
 - Both modes edit the same data. The chosen mode is a preference of the device, so it is not part of a backup.
