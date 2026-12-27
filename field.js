@@ -11,8 +11,10 @@ function fieldDetail(h){
   if(V.row!=null)return fieldWalk(h);
   const c=comp(h);
   return `<header><button data-a=home class="b sq" aria-label="Back to baghouses">${ic('back')}</button><b class=t>${esc(h.name)}</b></header>${warn()}
+<div class=strip><button class=b data-a=org>Turn map</button></div>
 ${compTabs(h,c)}
-<main class=fmain><div class=grid data-keep=map>${grid(h,c)}</div></main>
+<main class=fmain><div class=grid data-keep=map>${grid(h,c)}</div>
+<div class=door>Access door side</div></main>
 <footer class=bar>${brushes()}<div class=acts>${undoBtn(h)}<button class="b big p" data-a=walk>Walk the rows</button></div></footer>`}
 
 // Sheet for one bag, or one whole row. Same actions as office, without dates, media, notes or history.
@@ -42,5 +44,5 @@ function fieldWalk(h){
   const nextText=!nx?'Done':nx.c!==c?`Next: comp ${nx.c+1}`:'Next row';
   return `<header><button data-a=map class="b sq" aria-label="Back to map">${ic('back')}</button><div class=wt role=status><b>Row ${r+1} of ${h.rows}</b><span>${h.comps>1?`Comp ${c+1}, `:''}${esc(h.name)}</span></div></header>${warn()}
 <div class=prog aria-hidden=true>${Array.from({length:h.rows},(_,i)=>`<i class="${i<r?'past':i===r?'now':''}"></i>`).join('')}</div>
-<main class="fmain wmain"><div class=wrow style="--per:${per}">${Array.from({length:h.cols},(_,b)=>cellBtn(h,c,r,b)).join('')}</div></main>
+<main class="fmain wmain"><div class=wrow style="--per:${per}">${order(h.cols,flipC(h)).map(b=>cellBtn(h,c,r,b)).join('')}</div></main>
 <footer class=bar>${brushes()}<div class="acts wk">${undoBtn(h)}<button class="b go sq" data-a=prev aria-label="Previous row" ${pv?'':'disabled'}>${ic('back')}</button><button class="b go p" data-a=next>${nextText}${nx?ic('fwd'):ic(0)}</button></div></footer>`}

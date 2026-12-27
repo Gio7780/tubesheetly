@@ -71,6 +71,12 @@ input,textarea{display:block;width:100%;margin-top:4px;padding:10px;min-height:4
 .stp input{margin:0;text-align:center;font-weight:700;appearance:textfield;-moz-appearance:textfield}.stp input::-webkit-inner-spin-button{appearance:none}
 .stp .b{padding:0;font-size:22px}
 
+/* The door marks where the tech stands, so the map reads the same way as the real tubesheet. */
+.door{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 16px;padding:8px;color:var(--mu);font-weight:650;border-top:4px solid var(--rg)}
+.orgs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.org{flex-direction:column;padding:14px;min-height:110px}
+.mini{width:84px;fill:var(--rg)}.mini .one{fill:var(--ac)}
+
 /* Field mode: sized for gloves. Nothing that gets tapped is under 56px. */
 [data-ui=field]{
 .b{min-height:60px;padding:0 18px;border-width:2px;border-radius:14px;font-size:18px}
@@ -78,7 +84,9 @@ input,textarea{display:block;width:100%;margin-top:4px;padding:10px;min-height:4
 header .t{font-size:20px}
 .brand{font-size:20px}
 .msw button{min-height:56px;font-size:17px}
+.strip{display:flex;align-items:center;gap:10px;padding:10px 12px 0}
 .comps{padding:10px 12px 0;margin:0}
+.org{min-height:124px;padding:12px}
 .comps .on{background:var(--tx);border-color:var(--tx);box-shadow:none;color:var(--bg)}
 .flist{display:grid;gap:12px;max-width:640px}
 h1{font-size:26px;margin:8px 0 4px}

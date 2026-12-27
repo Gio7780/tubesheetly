@@ -7,7 +7,7 @@ const leg=V.mode==='age'?'<span><i style="background:hsl(130,60%,38%)"></i>New</
 return `<header><button data-a=home class=b aria-label=Back>${ic('back')}</button><b class=t>${esc(h.name)}</b><span class=sp></span>${modeSwitch()}${undoBtn(h)}<button data-a=edit class=b>Edit</button></header>${warn()}<main>
 <div class=chips><span>${s.n} bags</span><span>${s.f} faults (${(100*s.f/s.n).toFixed(1)}%)</span><span>Avg age ${av(s)}</span></div>
 ${compTabs(h,c)}
-<div class=seg><button class="b${V.mode==='st'?' on':''}" data-a=mode data-m=st>Fault status</button><button class="b${V.mode==='age'?' on':''}" data-a=mode data-m=age>Bag age</button></div>
+<div class=seg><button class="b${V.mode==='st'?' on':''}" data-a=mode data-m=st>Fault status</button><button class="b${V.mode==='age'?' on':''}" data-a=mode data-m=age>Bag age</button><button class=b data-a=org>Turn map</button></div>
 <div class=grid data-keep=map>${grid(h,c)}</div><div class=leg>${leg}</div>
 <div class=card><b>Parts needed</b><div class=bom><div><b>${s.bags}</b><span class=mu>Bags</span></div><div><b>${s.cages}</b><span class=mu>Cages</span></div><div><b>${s.plugs}</b><span class=mu>Plugged on file</span></div></div></div>
 ${s.f>=2&&s.r1/s.f>0.5?`<div class=hint>Pattern hint, unverified: ${Math.round(100*s.r1/s.f)}% of faults are in Row 1. Check the inlet baffle for dust abrasion.</div>`:''}

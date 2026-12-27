@@ -39,8 +39,9 @@ The storage key `bhm.v1` must never change. Renaming it would hide users' saved 
 - sw.js: offline cache. Bump `CACHE` on every deploy.
 - manifest.webmanifest and icons: installable app
 
-## Data model (schema version 1)
-`{ v, seeded, bh: [ { id, name, site, comps, rows, cols, stag, pos: { "comp.row.bag": { st, inst, media, note, ev: [ { d, t, st? } ] } } } ] }`
+## Data model (schema version 2)
+`{ v, seeded, bh: [ { id, name, site, comps, rows, cols, stag, org, pos: { "comp.row.bag": { st, inst, media, note, ev: [ { d, t, st? } ] } } } ] }`
+- org: corner of row 1, bag 1 as seen from the access door: "tl", "tr", "bl" or "br" (t is far from the door, b is near it). It only changes how the map is drawn, never the position keys.
 - st: 0 OK, 1 UV leak, 2 torn bag, 3 damaged cage, 4 plugged
 - inst: install date (YYYY-MM-DD); media: media and part number
 - ev.t: "status" (with st), "bag" (bag replaced), "cage" (cage replaced)

@@ -13,7 +13,7 @@ const save=()=>Data.save(D).then(ok=>{if(fail===ok){fail=!ok;rApp()}});
 const H=()=>D.bh.find(x=>x.id===V.id);
 const P=(h,k)=>h.pos[k]||{st:0,ev:[]},E=(h,k)=>h.pos[k]||(h.pos[k]={st:0,ev:[]});
 const keys=h=>{const a=[];for(let c=0;c<h.comps;c++)for(let r=0;r<h.rows;r++)for(let b=0;b<h.cols;b++)a.push(c+'.'+r+'.'+b);return a};
-function demo(){const h={id:uid(),name:'Demo baghouse (sample data)',site:'Sample cement plant',comps:2,rows:6,cols:10,stag:true,pos:{}};
+function demo(){const h={id:uid(),name:'Demo baghouse (sample data)',site:'Sample cement plant',comps:2,rows:6,cols:10,stag:true,org:'tl',pos:{}};
 const F={'0.0.1':1,'0.0.2':2,'0.0.3':2,'0.0.4':1,'0.0.6':1,'0.0.8':2,'0.3.9':1,'1.4.6':3,'1.5.9':4};
 keys(h).forEach(k=>{const[c,r,b]=k.split('.').map(Number),m=(r===0?30:6)+((c*7+r*3+b*5)%14),st=F[k]||0;
 h.pos[k]={st,inst:new Date(Date.now()-m*MO).toISOString().slice(0,10),media:'PTFE felt 16 oz',ev:st?[{d:today(),t:'status',st}]:[]}});return h}
@@ -60,13 +60,22 @@ const m=(Date.now()-new Date(p.inst))/MO;return 'color:#fff;background:hsl('+(13
 const cellIn=(p,b)=>`<b>${b+1}</b>${p.st?ic(p.st):newToday(p)?ic('add'):''}`;
 const cellLbl=(p,r,b)=>`Row ${r+1}, bag ${b+1}: ${SL[p.st]}${newToday(p)?', new bag today':''}`;
 const cellBtn=(h,c,r,b)=>{const k=c+'.'+r+'.'+b,p=P(h,k);return `<button class="${cellCls(p)}" style="${cellSty(p)}" data-a=cell data-k=${k} aria-label="${cellLbl(p,r,b)}">${cellIn(p,b)}</button>`};
+// Orientation only changes the order things are drawn in. Saved keys stay comp.row.bag, whatever the view.
+const flipR=h=>h.org[0]==='b',flipC=h=>h.org[1]==='r';
+const order=(n,flip)=>Array.from({length:n},(_,i)=>flip?n-1-i:i);
 function grid(h,c){let g='';
-for(let r=0;r<h.rows;r++){g+=`<div class=row><button class=rl data-a=row data-c=${c} data-r=${r} aria-label="Row ${r+1}">R${r+1}</button><div class="cells${h.stag&&r%2?' off':''}">`;
-for(let b=0;b<h.cols;b++)g+=cellBtn(h,c,r,b);g+='</div></div>'}
+for(const r of order(h.rows,flipR(h))){g+=`<div class=row><button class=rl data-a=row data-c=${c} data-r=${r} aria-label="Row ${r+1}">R${r+1}</button><div class="cells${h.stag&&(r%2===1)!==flipC(h)?' off':''}">`;
+for(const b of order(h.cols,flipC(h)))g+=cellBtn(h,c,r,b);g+='</div></div>'}
 return `<div class=ts style="--cols:${h.cols}">${g}</div>`}
 // Number box with big minus and plus buttons, so nobody has to type with gloves on.
 const step=(l,f,v,max)=>`<div class=stp><label for=f_${f}>${l}</label><button class=b data-a=step data-f=${f} data-n=-1 aria-label="Fewer: ${l}">−</button><input id=f_${f} type=number inputmode=numeric min=1 max=${max} value=${v}><button class=b data-a=step data-f=${f} data-n=1 aria-label="More: ${l}">+</button></div>`;
-function sheet(){const h=H();
+function orgSheet(h){
+const mini=o=>`<svg class=mini viewBox="0 0 64 44" aria-hidden=true>${[0,1,2].flatMap(r=>[0,1,2,3].map(c=>{const one=r===(o[0]==='b'?2:0)&&c===(o[1]==='r'?3:0);return `<circle cx=${8+c*16} cy=${8+r*14} r=${one?7:4} class="${one?'one':''}"/>`})).join('')}</svg>`;
+return `<div class=sh><div class=hd><b class=ft>Where is row 1, bag 1?</b><button data-a=close class="b sq" aria-label=Close>${ic(4)}</button></div>
+<p class="mu nt">Stand at the access door and look at the tubesheet. Tap the corner where bag 1 is.</p>
+<div class=orgs>${[['tl','Far left'],['tr','Far right'],['bl','Near left'],['br','Near right']].map(([o,l])=>`<button class="b org${h.org===o?' on':''}" aria-pressed=${h.org===o} data-a=setorg data-o=${o}>${mini(o)}${l}</button>`).join('')}</div>
+<div class=door>You are here, at the access door</div></div>`}
+function sheet(){const h=H();if(S.t==='org')return orgSheet(h);
 if(S.t==='pos'&&U.ui==='field')return fieldPos();
 if(S.t==='pos'){const ks=S.ks,one=ks.length===1,p=P(h,ks[0]);
 const hist=one?'<b>History</b>'+(p.ev.slice(-8).reverse().map(e=>`<div class=mu>${e.d} · ${e.t==='status'?SL[e.st]:e.t==='bag'?'Bag replaced':'Cage replaced'}</div>`).join('')||'<div class=mu>No events yet</div>'):'';
@@ -97,6 +106,8 @@ const at=el.contains(act)&&act.dataset.a?Object.entries(act.dataset).map(([k,v])
 el.querySelectorAll('[data-keep]').forEach(x=>keep[x.dataset.keep]=[x.scrollLeft,x.scrollTop]);
 el.innerHTML=h?(f?fieldDetail(h):officeDetail(h)):(f?fieldList():officeList());
 el.querySelectorAll('[data-keep]').forEach(x=>{const p=keep[x.dataset.keep];if(p)[x.scrollLeft,x.scrollTop]=p});
+// A fresh or turned map starts on the side where bag 1 is.
+const m=el.querySelector('[data-keep=map]');if(m&&(!keep.map||V.turned))m.scrollLeft=flipC(h)?m.scrollWidth:0;V.turned=false;
 const n=at&&el.querySelector(at);if(n)n.focus({preventScroll:true})};
 function setUI(m){U.ui=m;document.documentElement.dataset.ui=m;$('meta[name=theme-color]').content=m==='field'?'#0a0c0d':'#0f766e';Data.savePrefs(U)}
 const rSheet=()=>{$('#sheet').innerHTML=S?sheet():'';$('#sheet').className=S?'on':'';pv()};
@@ -129,12 +140,14 @@ else if(a==='repflag'){if(wc){const ks=keys(h).filter(k=>[1,2,3].includes(P(h,k)
 else if(a==='new')S={t:'bh'};
 else if(a==='edit')S={t:'bh',id:h.id};
 else if(a==='bk')S={t:'bk'};
+else if(a==='org')S={t:'org'};
+else if(a==='setorg'){h.org=d.o;V.turned=true;S=null}
 else if(a==='close')S=null;
 else if(a==='cp'){const x=$('#bk');x.select();try{document.execCommand('copy')}catch(_){}$('#msg').textContent='Copied, or selected for you to copy.';return}
 else if(a==='imp'){try{D=Data.importText($('#bk').value);UN=[];V.id=null;S=null}catch(x){$('#msg').textContent=x.message;return}}
 else if(a==='savebh'){const n=i=>$('#f_'+i),cl=v=>Math.max(1,Math.min(30,parseInt(v)||1));
 const o={name:n('name').value.trim()||'Untitled baghouse',site:n('site').value.trim(),comps:Math.min(cl(n('comps').value),12),rows:cl(n('rows').value),cols:cl(n('cols').value),stag:n('stag').checked};
-if(S.id)Object.assign(h,o);else{const x={id:uid(),pos:{},...o},i=n('inst').value,m=n('media').value.trim();
+if(S.id)Object.assign(h,o);else{const x={id:uid(),org:'tl',pos:{},...o},i=n('inst').value,m=n('media').value.trim();
 if(i||m)keys(x).forEach(k=>{x.pos[k]={st:0,inst:i,media:m,ev:[]}});D.bh.push(x);V.id=x.id;V.comp=0}S=null}
 else if(a==='delbh'){if(S.cd){D.bh=D.bh.filter(x=>x.id!==V.id);V.id=null;S=null}else S.cd=1}
 save();render()});
