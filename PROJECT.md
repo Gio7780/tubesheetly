@@ -32,7 +32,7 @@ The storage key `bhm.v1` must never change. Renaming it would hide users' saved 
 
 ## Files
 - index.html: shell and PWA tags
-- style.css: styles (colors via CSS variables; field rules sit under `[data-ui=field]`)
+- style.css: styles (colors via CSS variables; field rules start with `[data-ui=field]`; no CSS nesting, older tablets ignore it)
 - data.js: THE ONLY storage code. API: `Data.load()`, `Data.save(state)` (both async), `Data.exportText(state)`, `Data.importText(text)`, plus `Data.loadPrefs()` and `Data.savePrefs(prefs)` for device preferences
 - app.js: state, actions and pieces both modes share. Must never touch localStorage directly.
 - field.js: field mode screens
