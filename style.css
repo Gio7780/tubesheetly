@@ -75,10 +75,16 @@ input,textarea{display:block;width:100%;margin-top:4px;padding:10px;min-height:4
 
 /* The door marks where the tech stands, so the map reads the same way as the real tubesheet. */
 .door{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 16px;padding:8px;color:var(--mu);font-weight:650;border-top:4px solid var(--rg)}
-.orgs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
-.org{flex-direction:column;padding:14px;min-height:110px}
-.mini{width:84px;fill:var(--rg)}.mini .one{fill:var(--ac)}
-
+.ts.v{display:flex;gap:var(--gap)}.v .row{flex-direction:column;margin:0}.v .cells{flex-direction:column;padding:0 0 calc((var(--cell) + var(--gap))/2)}.v .cells.off{padding:calc((var(--cell) + var(--gap))/2) 0 0}
+.v .rl{position:static;width:var(--cell);height:28px}
+/* Map setup */
+.ask{margin:14px 0 8px;font-size:17px;font-weight:650;line-height:1.3}
+.plb{display:grid;grid-template-columns:76px minmax(0,1fr) 76px;grid-template-rows:1fr 1fr;gap:8px}
+.plan{grid-area:1/2/3/3;width:100%;height:clamp(170px,30vh,280px);fill:var(--rg)}
+.plan .r1{fill:var(--ac)}.plan .ln{stroke:var(--ac);stroke-width:.12}.plan .one{fill:var(--ac)}.plan .onet{fill:var(--on);font-weight:800;text-anchor:middle;dominant-baseline:central}
+.cn{padding:0!important;min-height:64px;align-self:start}.cn.bl,.cn.br{align-self:end}
+.cn.tl{grid-area:1/1}.cn.tr{grid-area:1/3}.cn.bl{grid-area:2/1}.cn.br{grid-area:2/3}
+.mapset .two .b{white-space:normal;line-height:1.15;padding:0 10px}.mapset .door{margin-top:8px}.mapset .wide{margin-top:14px}
 .wide{width:100%}.stack{display:grid;gap:10px}.sum{font-size:18px}
 
 /* Field mode: sized for gloves. Nothing that gets tapped is under 56px. */
@@ -97,7 +103,6 @@ input,textarea{display:block;width:100%;margin-top:4px;padding:10px;min-height:4
 [data-ui=field] .fcard .open{color:var(--ac);font-weight:650}
 [data-ui=field] .sum{font-size:20px}
 [data-ui=field] .comps{padding:10px 12px 0;margin:0}
-[data-ui=field] .org{min-height:124px;padding:12px}
 [data-ui=field] .comps .on{background:var(--tx);border-color:var(--tx);box-shadow:none;color:var(--bg)}
 [data-ui=field] .flist{display:grid;gap:12px;width:100%;max-width:640px;margin:0 auto}
 [data-ui=field] h1{font-size:26px;margin:8px 0 4px}
@@ -115,6 +120,7 @@ input,textarea{display:block;width:100%;margin-top:4px;padding:10px;min-height:4
 [data-ui=field] .bar{position:sticky;bottom:0;z-index:5;display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:var(--cd);border-top:1px solid var(--bd)}
 [data-ui=field] .acts{display:flex;gap:10px}[data-ui=field] .acts .b{flex:1;min-width:0}
 [data-ui=field] .acts .p span{line-height:1.15}[data-ui=field] .acts small{display:block;font-size:15px;font-weight:550}
+[data-ui=field] .rowtip{margin:16px 0 0;text-align:center;color:var(--mu);font-size:17px}
 /* Walk mode. The exit is inverted and says where it goes, so it never looks like the way out of the baghouse. */
 [data-ui=field] .exit{background:var(--tx);border-color:var(--tx);color:var(--bg);padding:0 14px}
 [data-ui=field] .wt{line-height:1.2;min-width:0}[data-ui=field] .wt b{display:block;font-size:26px}[data-ui=field] .wt span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mu);font-size:16px}
@@ -171,5 +177,5 @@ details{margin-top:10px;font-size:14px}summary{color:var(--mu);cursor:pointer;mi
 @media(min-width:900px){.pair{grid-template-columns:1fr 1fr}.split{grid-template-columns:minmax(0,1fr) 320px}
 :root[data-ui=office] #sheet.on{align-items:center}:root[data-ui=office] .sh{border-radius:16px}}
 @media(max-width:560px){:root[data-ui=office] header{flex-wrap:wrap;position:static}}
-@media(prefers-reduced-motion:no-preference){#sheet.on .sh{animation:up .16s ease-out}@keyframes up{from{transform:translateY(24px)}}
+@media(prefers-reduced-motion:no-preference){#sheet.on:not(.still) .sh{animation:up .16s ease-out}@keyframes up{from{transform:translateY(24px)}}
 .hit{animation:hit .22s ease-out}@keyframes hit{from{transform:scale(1.22)}}}

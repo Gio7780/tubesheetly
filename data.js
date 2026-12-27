@@ -7,7 +7,9 @@ const MIG=[d=>{d.v=1;return d},
 // 2: org is the corner of row 1, bag 1 as seen from the access door: t(op) or b(ottom), then l(eft) or r(ight).
 d=>{d.bh.forEach(h=>{h.org='tl'});d.v=2;return d},
 // 3: visits group changes. Older events carry no visit id, and none is made up for them.
-d=>{d.bh.forEach(h=>{h.visits=[]});d.v=3;return d}];
+d=>{d.bh.forEach(h=>{h.visits=[]});d.v=3;return d},
+// 4: rot is 0 when rows run side to side as seen from the door, 1 when they run away from it.
+d=>{d.bh.forEach(h=>{h.rot=0});d.v=4;return d}];
 const empty=()=>({v:MIG.length,bh:[]});
 const migrate=d=>{
   if(!d||!Array.isArray(d.bh))throw new Error('That text is not a valid backup.');

@@ -7,13 +7,13 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;',
 let D={bh:[]},U={},V={id:null,comp:0,mode:'st',row:null,br:null},S=null,fail=false;
 // Icons, so a status never depends on color alone: colors wash out in dust and headlamp light.
 const IC={0:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',1:'<path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z" fill="currentColor"/>',2:'<path d="M15 2L8 10l8 4-7 8"/>',3:'<path d="M6 3v18M12 3v18M18 3v18M4 8h16M4 16h16"/>',4:'<path d="M5 5l14 14M19 5L5 19"/>',
-add:'<path d="M12 4v16M4 12h16"/>',undo:'<path d="M9 5L4 10l5 5M4 10h10a6 6 0 0 1 0 12h-3"/>',fwd:'<path d="M9 4l8 8-8 8"/>',sun:'<circle cx="12" cy="12" r="4" fill="currentColor"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/>',moon:'<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="currentColor"/>',map:'<circle cx="6" cy="6" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/><circle cx="12" cy="12" r="2"/>',pen:'<path d="M4 20l1-4L16 5l3 3L8 19z"/>',back:'<path d="M15 4l-8 8 8 8"/>'};
+add:'<path d="M12 4v16M4 12h16"/>',undo:'<path d="M9 5L4 10l5 5M4 10h10a6 6 0 0 1 0 12h-3"/>',fwd:'<path d="M9 4l8 8-8 8"/>',sun:'<circle cx="12" cy="12" r="4" fill="currentColor"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/>',moon:'<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="currentColor"/>',map:'<circle cx="6" cy="6" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/><circle cx="12" cy="12" r="2"/>',pen:'<path d="M4 20l1-4L16 5l3 3L8 19z"/>',you:'<circle cx="12" cy="6" r="3.5" fill="currentColor"/><path d="M5 21c0-5 3-8 7-8s7 3 7 8" fill="currentColor"/>',lr:'<path d="M3 12h18M7 7l-4 5 4 5M17 7l4 5-4 5"/>',ud:'<path d="M12 3v18M7 7l5-4 5 4M7 17l5 4 5-4"/>',back:'<path d="M15 4l-8 8 8 8"/>'};
 const ic=n=>`<svg class=ic viewBox="0 0 24 24" aria-hidden=true>${IC[n]}</svg>`;
 const save=()=>Data.save(D).then(ok=>{if(fail===ok){fail=!ok;rApp()}});
 const H=()=>D.bh.find(x=>x.id===V.id);
 const P=(h,k)=>h.pos[k]||{st:0,ev:[]},E=(h,k)=>h.pos[k]||(h.pos[k]={st:0,ev:[]});
 const keys=h=>{const a=[];for(let c=0;c<h.comps;c++)for(let r=0;r<h.rows;r++)for(let b=0;b<h.cols;b++)a.push(c+'.'+r+'.'+b);return a};
-function demo(){const h={id:uid(),name:'Demo baghouse (sample data)',site:'Sample cement plant',comps:2,rows:6,cols:10,stag:true,org:'tl',visits:[],pos:{}};
+function demo(){const h={id:uid(),name:'Demo baghouse (sample data)',site:'Sample cement plant',comps:2,rows:6,cols:10,stag:true,org:'tl',rot:0,visits:[],pos:{}};
 const F={'0.0.1':1,'0.0.2':2,'0.0.3':2,'0.0.4':1,'0.0.6':1,'0.0.8':2,'0.3.9':1,'1.4.6':3,'1.5.9':4};
 keys(h).forEach(k=>{const[c,r,b]=k.split('.').map(Number),m=(r===0?30:6)+((c*7+r*3+b*5)%14),st=F[k]||0;
 h.pos[k]={st,inst:new Date(Date.now()-m*MO).toISOString().slice(0,10),media:'PTFE felt 16 oz',ev:st?[{d:today(),t:'status',st}]:[]}});return h}
@@ -78,20 +78,16 @@ const cellIn=(p,b)=>`<b>${b+1}</b>${p.st?ic(p.st):newToday(p)?ic('add'):''}`;
 const cellLbl=(p,r,b)=>`Row ${r+1}, bag ${b+1}: ${SL[p.st]}${newToday(p)?', new bag today':''}`;
 const cellBtn=(h,c,r,b)=>{const k=c+'.'+r+'.'+b,p=P(h,k);return `<button class="${cellCls(p)}" style="${cellSty(p)}" data-a=cell data-k=${k} aria-label="${cellLbl(p,r,b)}"${U.ui==='office'?` data-tip="${SL[p.st]}|Row ${r+1}, bag ${b+1}${p.inst?', '+mo(months(p))+' old':', no install date'}"`:''}>${cellIn(p,b)}</button>`};
 // Orientation only changes the order things are drawn in. Saved keys stay comp.row.bag, whatever the view.
-const flipR=h=>h.org[0]==='b',flipC=h=>h.org[1]==='r';
+// org is the corner of bag 1 and rot says whether rows run away from the door, so rot swaps which half of org flips what.
+const flipR=h=>h.rot?h.org[1]==='r':h.org[0]==='b',flipC=h=>h.rot?h.org[0]==='b':h.org[1]==='r';
+const isOff=(h,r)=>h.stag&&(r%2===1)!==flipC(h);
 const order=(n,flip)=>Array.from({length:n},(_,i)=>flip?n-1-i:i);
 function grid(h,c){let g='';
-for(const r of order(h.rows,flipR(h))){g+=`<div class=row><button class=rl data-a=row data-c=${c} data-r=${r} aria-label="Row ${r+1}">R${r+1}</button><div class="cells${h.stag&&(r%2===1)!==flipC(h)?' off':''}">`;
+for(const r of order(h.rows,flipR(h))){g+=`<div class=row><button class=rl data-a=row data-c=${c} data-r=${r} aria-label="Row ${r+1}">R${r+1}</button><div class="cells${isOff(h,r)?' off':''}">`;
 for(const b of order(h.cols,flipC(h)))g+=cellBtn(h,c,r,b);g+='</div></div>'}
-return `<div class=ts style="--cols:${h.cols}">${g}</div>`}
+return `<div class="ts${h.rot?' v':''}" style="--cols:${h.rot?h.rows:h.cols}">${g}</div>`}
 // Number box with big minus and plus buttons, so nobody has to type with gloves on.
 const step=(l,f,v,max)=>`<div class=stp><label for=f_${f}>${l}</label><button class=b data-a=step data-f=${f} data-n=-1 aria-label="Fewer: ${l}">−</button><input id=f_${f} type=number inputmode=numeric min=1 max=${max} value=${v}><button class=b data-a=step data-f=${f} data-n=1 aria-label="More: ${l}">+</button></div>`;
-function orgSheet(h){
-const mini=o=>`<svg class=mini viewBox="0 0 64 44" aria-hidden=true>${[0,1,2].flatMap(r=>[0,1,2,3].map(c=>{const one=r===(o[0]==='b'?2:0)&&c===(o[1]==='r'?3:0);return `<circle cx=${8+c*16} cy=${8+r*14} r=${one?7:4} class="${one?'one':''}"/>`})).join('')}</svg>`;
-return `<div class=sh><div class=hd><b class=ft>Where is row 1, bag 1?</b><button data-a=close class="b sq" aria-label=Close>${ic(4)}</button></div>
-<p class="mu nt">Stand at the access door and look at the tubesheet. Tap the corner where bag 1 is.</p>
-<div class=orgs>${[['tl','Far left'],['tr','Far right'],['bl','Near left'],['br','Near right']].map(([o,l])=>`<button class="b org${h.org===o?' on':''}" aria-pressed=${h.org===o} data-a=setorg data-o=${o}>${mini(o)}${l}</button>`).join('')}</div>
-<div class=door>You are here, at the access door</div></div>`}
 const visitFields=v=>`<label>Date<input type=date data-v=d id=v_d value="${esc(v.d)}"></label><label>Tech name<input data-v=tech id=v_tech value="${esc(v.tech)}" autocomplete=name></label><label>Customer<input data-v=cust id=v_cust value="${esc(v.cust)}"></label>`;
 function startSheet(h){const l=h.visits[h.visits.length-1];
 return `<div class=sh><div class=hd><b class=ft>Start inspection</b><button data-a=close class="b sq" aria-label=Close>${ic(4)}</button></div>
@@ -100,7 +96,7 @@ function finSheet(h){const s=visitSum(h,visit(h));
 return `<div class=sh><div class=hd><b class=ft>Finish inspection?</b><button data-a=close class="b sq" aria-label=Close>${ic(4)}</button></div>
 <p class=sum>${s.found?`Found: <b>${s.found}</b>.`:'No faults marked in this inspection.'}${s.done?`<br>Done: <b>${s.done}</b>.`:''}</p>
 <div class=stack><button class="b p big wide" data-a=finish>Finish inspection</button><button class="b big wide" data-a=close>Keep going</button></div></div>`}
-function sheet(){const h=H();if(S.t==='start')return startSheet(h);if(S.t==='fin')return finSheet(h);if(S.t==='visit')return visitSheet(h);if(S.t==='org')return orgSheet(h);
+function sheet(){const h=H();if(S.t==='start')return startSheet(h);if(S.t==='fin')return finSheet(h);if(S.t==='visit')return visitSheet(h);if(S.t==='map')return mapSheet(h);
 if(S.t==='pos'&&U.ui==='field')return fieldPos();
 if(S.t==='pos'){const ks=S.ks,one=ks.length===1,p=P(h,ks[0]);
 const hist=one?'<b>History</b>'+(p.ev.slice(-8).reverse().map(e=>`<div class=mu>${e.d} · ${e.t==='status'?SL[e.st]:e.t==='bag'?'Bag replaced':'Cage replaced'}${who(h,e)}</div>`).join('')||'<div class=mu>No events yet</div>'):'';
@@ -132,7 +128,7 @@ el.querySelectorAll('[data-keep]').forEach(x=>keep[x.dataset.keep]=[x.scrollLeft
 el.innerHTML=h?(f?fieldDetail(h):officeDetail(h)):(f?fieldList():officeList());
 el.querySelectorAll('[data-keep]').forEach(x=>{const p=keep[x.dataset.keep];if(p)[x.scrollLeft,x.scrollTop]=p});
 // A fresh or turned map starts on the side where bag 1 is.
-const m=el.querySelector('[data-keep=map]');if(m&&(!keep.map||V.turned))m.scrollLeft=flipC(h)?m.scrollWidth:0;V.turned=false;
+const m=el.querySelector('[data-keep=map]');if(m&&(!keep.map||V.turned))m.scrollLeft=h.org[1]==='r'?m.scrollWidth:0;V.turned=false;
 const n=at&&el.querySelector(at);if(n)n.focus({preventScroll:true})};
 // Keep the screen on in field mode. The browser drops the lock when the app is hidden and may refuse it on low
 // battery, so ask again when the app comes back and on every tap. Old browsers without this feature just dim as usual.
@@ -154,7 +150,8 @@ function setTheme(){document.documentElement.dataset.theme=theme();$('meta[name=
 const themeBtn=()=>{const to=theme()==='dark'?'light':'dark';return `<button class="b sq" data-a=theme aria-label="Switch to ${to} screen" title="Switch to ${to} screen">${ic(to==='light'?'sun':'moon')}</button>`};
 sysDark.addEventListener('change',()=>{setTheme();rApp()});
 function setUI(m){U.ui=m;awake();document.documentElement.dataset.ui=m;setTheme();Data.savePrefs(U)}
-const rSheet=()=>{$('#sheet').innerHTML=S?sheet():'';$('#sheet').className=S?'on':'';pv()};
+const rSheet=()=>{const el=$('#sheet'),o=el.firstElementChild,was=S&&o&&el.dataset.t===S.t?o.scrollTop:0;
+el.innerHTML=S?sheet():'';el.className=S?'on'+(was||el.dataset.t===S.t?' still':''):'';el.dataset.t=S?S.t:'';if(was)el.firstElementChild.scrollTop=was;pv()};
 const render=()=>{rApp();rSheet()};
 document.addEventListener('click',e=>{
 if(e.target.id==='sheet'){S=null;rSheet();return}
@@ -185,7 +182,9 @@ else if(a==='repflag'){if(wc){const ks=keys(h).filter(k=>[1,2,3].includes(P(h,k)
 else if(a==='new')S={t:'bh'};
 else if(a==='edit')S={t:'bh',id:h.id};
 else if(a==='bk')S={t:'bk'};
-else if(a==='org')S={t:'org'};
+else if(a==='setup')S=openSetup(h);
+else if(a==='mset'){S.d[d.f]=d.f==='rot'?+d.v:d.v;rSheet();return}
+else if(a==='savemap'){change(h,[],'map setup',()=>Object.assign(h,S.d));V.turned=true;S=null}
 else if(a==='start')S={t:'start'};
 else if(a==='begin'){const g=i=>$('#v_'+i).value.trim(),v={id:uid(),d:g('d')||today(),tech:g('tech'),cust:g('cust')};if(v.d!==today())v.bk=1;
 change(h,[],'started inspection',()=>h.visits.push(v));U.tech=v.tech;Data.savePrefs(U);S=null}
@@ -193,13 +192,12 @@ else if(a==='fin')S={t:'fin'};
 else if(a==='finish'){change(h,[],'finished inspection',()=>{visit(h).end=today()});V.br=V.row=null;setWalk(h);S=null}
 else if(a==='visit')S={t:'visit',id:d.id};
 else if(a==='delvisit'){if(!S.cd)S.cd=1;else{const id=S.id;change(h,Object.keys(h.pos).filter(k=>h.pos[k].ev.some(e=>e.vi===id)),'deleted visit',()=>{h.visits=h.visits.filter(v=>v.id!==id);for(const k in h.pos)h.pos[k].ev.forEach(e=>{if(e.vi===id)delete e.vi})});S=null}}
-else if(a==='setorg'){change(h,[],'turned map',()=>{h.org=d.o});V.turned=true;S=null}
 else if(a==='close')S=null;
 else if(a==='cp'){const x=$('#bk');x.select();try{document.execCommand('copy')}catch(_){}$('#msg').textContent='Copied, or selected for you to copy.';return}
 else if(a==='imp'){try{D=Data.importText($('#bk').value);UN=[];V.id=null;S=null}catch(x){$('#msg').textContent=x.message;return}}
 else if(a==='savebh'){const n=i=>$('#f_'+i),cl=v=>Math.max(1,Math.min(30,parseInt(v)||1));
 const o={name:n('name').value.trim()||'Untitled baghouse',site:n('site').value.trim(),comps:Math.min(cl(n('comps').value),12),rows:cl(n('rows').value),cols:cl(n('cols').value),stag:n('stag').checked};
-if(S.id)change(h,[],'edited baghouse',()=>Object.assign(h,o));else{const x={id:uid(),org:'tl',visits:[],pos:{},...o},i=n('inst').value,m=n('media').value.trim();
+if(S.id)change(h,[],'edited baghouse',()=>Object.assign(h,o));else{const x={id:uid(),org:'tl',rot:0,visits:[],pos:{},...o},i=n('inst').value,m=n('media').value.trim();
 if(i||m)keys(x).forEach(k=>{x.pos[k]={st:0,inst:i,media:m,ev:[]}});D.bh.push(x);V.id=x.id;V.comp=0}S=null}
 else if(a==='delbh'){if(S.cd){D.bh=D.bh.filter(x=>x.id!==V.id);setWalk(h);V.id=null;S=null}else S.cd=1}
 save();render()});

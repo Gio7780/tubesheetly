@@ -19,7 +19,7 @@ ${compTabs(h,c)}
 
 // Starting an inspection is optional. Bags can be marked without one.
 function strip(h){const v=visit(h);
-  return `<div class=strip>${v?`<div class=vis><b>Inspecting</b><span>${[v.tech,nice(v.d)].filter(Boolean).map(esc).join(', ')}</span></div><button class=b data-a=fin>Finish</button>`:'<button class="b grow" data-a=start>Start inspection</button>'}<button class=b data-a=org>Turn map</button></div>`}
+  return `<div class=strip>${v?`<div class=vis><b>Inspecting</b><span>${[v.tech,nice(v.d)].filter(Boolean).map(esc).join(', ')}</span></div><button class=b data-a=fin>Finish</button>`:'<button class="b grow" data-a=start>Start inspection</button>'}<button class=b data-a=setup>Set up map</button></div>`}
 
 // Sheet for one bag, or one whole row. Same actions as office, without dates, media, notes or history.
 function fieldPos(){
@@ -48,5 +48,5 @@ function fieldWalk(h){
   const nextText=!nx?(visit(h)?'Finish':'Done'):nx.c!==c?`Next: comp ${nx.c+1}`:'Next row';
   return `<header class=wh><button data-a=map class="b exit">${ic('map')}Exit to map</button><div class=wt role=status><b>Row ${r+1} of ${h.rows}</b><span>${h.comps>1?`Comp ${c+1}, `:''}${esc(h.name)}</span></div></header>${warn()}
 <div class=prog aria-hidden=true>${Array.from({length:h.rows},(_,i)=>`<i class="${i<r?'past':i===r?'now':''}"></i>`).join('')}</div>
-<main class="fmain wmain"><div class=wrow style="--per:${per}">${order(h.cols,flipC(h)).map(b=>cellBtn(h,c,r,b)).join('')}</div></main>
+<main class="fmain wmain"><div class=wrow style="--per:${per}">${(h.rot?order(h.cols,false):order(h.cols,flipC(h))).map(b=>cellBtn(h,c,r,b)).join('')}</div>${h.rot?`<p class=rowtip>Bag 1 is at the ${flipC(h)?'near':'far'} end of the row</p>`:''}</main>
 <footer class=bar>${brushes()}<div class="acts wk">${undoBtn(h)}<button class="b go sq" data-a=prev aria-label="Previous row" ${pv?'':'disabled'}>${ic('back')}</button><button class="b go p" data-a=next>${nextText}${nx?ic('fwd'):ic(0)}</button></div></footer>`}

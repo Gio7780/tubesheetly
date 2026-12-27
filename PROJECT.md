@@ -39,12 +39,14 @@ The storage key `bhm.v1` must never change. Renaming it would hide users' saved 
 - app.js: state, actions and pieces both modes share. Must never touch localStorage directly.
 - field.js: field mode screens
 - office.js: office mode screens
+- setup.js: the map setup screen, shared by both modes
 - sw.js: offline cache. Bump `CACHE` on every deploy.
 - manifest.webmanifest and icons: installable app
 
-## Data model (schema version 3)
-`{ v, seeded, bh: [ { id, name, site, comps, rows, cols, stag, org, visits: [ { id, d, tech, cust, end?, bk? } ], pos: { "comp.row.bag": { st, inst, media, note, ev: [ { d, t, st?, vi? } ] } } } ] }`
-- org: corner of row 1, bag 1 as seen from the access door: "tl", "tr", "bl" or "br" (t is far from the door, b is near it). It only changes how the map is drawn, never the position keys.
+## Data model (schema version 4)
+`{ v, seeded, bh: [ { id, name, site, comps, rows, cols, stag, org, rot, visits: [ { id, d, tech, cust, end?, bk? } ], pos: { "comp.row.bag": { st, inst, media, note, ev: [ { d, t, st?, vi? } ] } } } ] }`
+- org: corner of row 1, bag 1 as seen from the access door: "tl", "tr", "bl" or "br" (t is far from the door, b is near it). 
+- rot: 0 when rows run side to side as seen from the door, 1 when they run away from it. org and rot only change how the map is drawn, never the position keys.
 - visits: one per inspection. d is its date. end is the date it was finished; a visit without end is the open one, at most one per baghouse. bk marks a visit entered later with an earlier date, so its changes get that date instead of today's.
 - ev.vi: id of the visit a change belongs to. Missing means it was made outside a visit, which is allowed.
 - st: 0 OK, 1 UV leak, 2 torn bag, 3 damaged cage, 4 plugged
