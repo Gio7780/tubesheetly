@@ -1,7 +1,7 @@
 
 /* App core: state, shared pieces and every action. Screens are in field.js and office.js. */
 const SL=['OK','UV leak','Torn bag','Damaged cage','Plugged'],MO=2.63e9;
-const $=s=>document.querySelector(s),today=()=>new Date().toISOString().slice(0,10),uid=()=>Math.random().toString(36).slice(2,9);
+const $=s=>document.querySelector(s),today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)},uid=()=>Math.random().toString(36).slice(2,9);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 // D: saved data. U: this device's preferences. V: what is on screen. S: the open sheet.
 let D={bh:[]},U={},V={id:null,comp:0,mode:'st',row:null,br:null},S=null,fail=false;
@@ -13,7 +13,7 @@ const save=()=>Data.save(D).then(ok=>{if(fail===ok){fail=!ok;rApp()}});
 const H=()=>D.bh.find(x=>x.id===V.id);
 const P=(h,k)=>h.pos[k]||{st:0,ev:[]},E=(h,k)=>h.pos[k]||(h.pos[k]={st:0,ev:[]});
 const keys=h=>{const a=[];for(let c=0;c<h.comps;c++)for(let r=0;r<h.rows;r++)for(let b=0;b<h.cols;b++)a.push(c+'.'+r+'.'+b);return a};
-function demo(){const h={id:uid(),name:'Demo baghouse (sample data)',site:'Sample cement plant',comps:2,rows:6,cols:10,stag:true,org:'tl',pos:{}};
+function demo(){const h={id:uid(),name:'Demo baghouse (sample data)',site:'Sample cement plant',comps:2,rows:6,cols:10,stag:true,org:'tl',visits:[],pos:{}};
 const F={'0.0.1':1,'0.0.2':2,'0.0.3':2,'0.0.4':1,'0.0.6':1,'0.0.8':2,'0.3.9':1,'1.4.6':3,'1.5.9':4};
 keys(h).forEach(k=>{const[c,r,b]=k.split('.').map(Number),m=(r===0?30:6)+((c*7+r*3+b*5)%14),st=F[k]||0;
 h.pos[k]={st,inst:new Date(Date.now()-m*MO).toISOString().slice(0,10),media:'PTFE felt 16 oz',ev:st?[{d:today(),t:'status',st}]:[]}});return h}
@@ -23,19 +23,30 @@ if(p.st===1||p.st===2)s.bags++;if(p.st===3)s.cages++;if(p.st===4)s.plugs++;
 if(p.inst&&p.st!==4){s.age+=(Date.now()-new Date(p.inst))/MO;s.an++}}
 s.avg=s.an?s.age/s.an:null;return s}
 const av=s=>s.avg==null?'n/a':s.avg.toFixed(0)+' mo';
-function setSt(h,ks,st){ks.forEach(k=>{const p=E(h,k);if(p.st!==st){p.st=st;p.ev.push({d:today(),t:'status',st})}})}
+// Visits. The open visit is the one without an end date, and every change made while it is open belongs to it.
+// A visit entered later from paper notes (bk) puts its own date on the changes. Otherwise a change is dated today.
+const visit=h=>h.visits.find(v=>!v.end),day=h=>{const v=visit(h);return v&&v.bk?v.d:today()};
+const ev=(h,e)=>{const v=visit(h);return v?{d:day(h),...e,vi:v.id}:{d:day(h),...e}};
+// What one visit did. A bag marked twice in a visit counts once, with its last status.
+function visitSum(h,v){const s={st:[0,0,0,0,0],bag:0,cage:0};
+for(const k in h.pos){const e=h.pos[k].ev.filter(x=>x.vi===v.id),l=e.findLast(x=>x.t==='status');
+if(l)s.st[l.st]++;if(e.some(x=>x.t==='bag'))s.bag++;if(e.some(x=>x.t==='cage'))s.cage++}
+s.found=[1,2,3,4].filter(i=>s.st[i]).map(i=>s.st[i]+' '+['','UV leak','torn bag','damaged cage','plugged'][i]+(s.st[i]>1&&i<4?'s':'')).join(', ');
+s.done=[s.bag&&s.bag+' new bag'+(s.bag>1?'s':''),s.cage&&s.cage+' new cage'+(s.cage>1?'s':''),s.st[0]&&s.st[0]+' set to OK'].filter(Boolean).join(', ');return s}
+const nice=d=>{const x=new Date(d+'T12:00');return isNaN(x)?'No date':x.toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'})};
+function setSt(h,ks,st){ks.forEach(k=>{const p=E(h,k);if(p.st!==st){p.st=st;p.ev.push(ev(h,{t:'status',st}))}})}
 function repl(h,ks,t){ks.forEach(k=>{const p=E(h,k);if(p.st===4)return;
-if(t==='cage'){if(p.st===3)p.st=0;p.ev.push({d:today(),t:'cage'})}
-else{p.inst=today();if(p.st===1||p.st===2)p.st=0;p.ev.push({d:today(),t:'bag'})}})}
-// Undo. Every change to positions goes through change(), which keeps a copy of what was there before.
+if(t==='cage'){if(p.st===3)p.st=0;p.ev.push(ev(h,{t:'cage'}))}
+else{p.inst=day(h);if(p.st===1||p.st===2)p.st=0;p.ev.push(ev(h,{t:'bag'}))}})}
+// Undo. Every change to positions or visits goes through change(), which keeps a copy of what was there before.
 // The list lives in memory only: it covers slips, not old visits.
 let UN=[];
-function change(h,ks,label,fn){const was=ks.map(k=>[k,JSON.stringify(h.pos[k])]);fn();
-if(was.every(([k,j])=>JSON.stringify(h.pos[k])===j))return false;
-UN.push({id:h.id,was,label});if(UN.length>100)UN.shift();return true}
+function change(h,ks,label,fn){const vis=JSON.stringify(h.visits),was=ks.map(k=>[k,JSON.stringify(h.pos[k])]);fn();
+if(vis===JSON.stringify(h.visits)&&was.every(([k,j])=>JSON.stringify(h.pos[k])===j))return false;
+UN.push({id:h.id,was,vis,label});if(UN.length>100)UN.shift();return true}
 const lastUndo=h=>UN.findLast(u=>u.id===h.id);
 function undo(h){const u=lastUndo(h);if(!u)return;UN.splice(UN.indexOf(u),1);
-u.was.forEach(([k,j])=>{if(j)h.pos[k]=JSON.parse(j);else delete h.pos[k]});const[c,r]=u.was[0][0].split('.');V.comp=+c;if(V.row!=null)V.row=+r}
+u.was.forEach(([k,j])=>{if(j)h.pos[k]=JSON.parse(j);else delete h.pos[k]});h.visits=JSON.parse(u.vis);if(!u.was.length)return;const[c,r]=u.was[0][0].split('.');V.comp=+c;if(V.row!=null)V.row=+r}
 const at=(h,ks)=>{const[,r,b]=ks[0].split('.').map(Number);return ks.length===1?`Row ${r+1} bag ${b+1}`:ks.length===h.cols?'Row '+(r+1):ks.length+' bags'};
 const undoBtn=h=>{const u=lastUndo(h);return `<button data-a=undo class="b big undo" ${u?'':'disabled'}>${ic('undo')}<span>Undo${u?`<small>${esc(u.label)}</small>`:''}</span></button>`};
 // Paint: V.br is the picked brush, a status number or 'bag' for a new bag. One tap on a bag applies it.
@@ -52,7 +63,7 @@ const warn=()=>fail?'<div class=warn role=alert>Not saving on this device. <butt
 const modeSwitch=()=>`<div class=msw role=group aria-label="App mode">${[['field','Field'],['office','Office']].map(([k,l])=>`<button data-a=ui data-m=${k} aria-pressed=${U.ui===k}>${l}</button>`).join('')}</div>`;
 const compTabs=(h,c)=>h.comps<2?'':`<div class="seg comps" data-keep=comps>${Array.from({length:h.comps},(_,i)=>`<button class="b${i===c?' on':''}" aria-pressed=${i===c} data-a=tab data-c=${i}>Comp ${i+1}</button>`).join('')}</div>`;
 // Tubesheet positions. cellCls, cellSty and cellIn are separate so one bag can be redrawn in place.
-const newToday=p=>{const e=p.ev[p.ev.length-1];return !p.st&&e&&e.t==='bag'&&e.d===today()};
+const newToday=p=>{const e=p.ev[p.ev.length-1];return !p.st&&e&&e.t==='bag'&&e.d===day(H())};
 const cellCls=p=>'cell '+(V.mode==='age'&&U.ui==='office'?'age':'s'+p.st+(newToday(p)?' new':''));
 const cellSty=p=>{if(V.mode!=='age'||U.ui!=='office')return '';
 if(!p.inst)return 'background:var(--bd);border-color:var(--s'+p.st+')';
@@ -75,10 +86,18 @@ return `<div class=sh><div class=hd><b class=ft>Where is row 1, bag 1?</b><butto
 <p class="mu nt">Stand at the access door and look at the tubesheet. Tap the corner where bag 1 is.</p>
 <div class=orgs>${[['tl','Far left'],['tr','Far right'],['bl','Near left'],['br','Near right']].map(([o,l])=>`<button class="b org${h.org===o?' on':''}" aria-pressed=${h.org===o} data-a=setorg data-o=${o}>${mini(o)}${l}</button>`).join('')}</div>
 <div class=door>You are here, at the access door</div></div>`}
-function sheet(){const h=H();if(S.t==='org')return orgSheet(h);
+const visitFields=v=>`<label>Date<input type=date data-v=d id=v_d value="${esc(v.d)}"></label><label>Tech name<input data-v=tech id=v_tech value="${esc(v.tech)}" autocomplete=name></label><label>Customer<input data-v=cust id=v_cust value="${esc(v.cust)}"></label>`;
+function startSheet(h){const l=h.visits[h.visits.length-1];
+return `<div class=sh><div class=hd><b class=ft>Start inspection</b><button data-a=close class="b sq" aria-label=Close>${ic(4)}</button></div>
+${visitFields({d:today(),tech:U.tech,cust:l&&l.cust||h.site})}<button class="b p big wide" data-a=begin>Start</button></div>`}
+function finSheet(h){const s=visitSum(h,visit(h));
+return `<div class=sh><div class=hd><b class=ft>Finish inspection?</b><button data-a=close class="b sq" aria-label=Close>${ic(4)}</button></div>
+<p class=sum>${s.found?`Found: <b>${s.found}</b>.`:'No faults marked in this inspection.'}${s.done?`<br>Done: <b>${s.done}</b>.`:''}</p>
+<div class=stack><button class="b p big wide" data-a=finish>Finish inspection</button><button class="b big wide" data-a=close>Keep going</button></div></div>`}
+function sheet(){const h=H();if(S.t==='start')return startSheet(h);if(S.t==='fin')return finSheet(h);if(S.t==='visit')return visitSheet(h);if(S.t==='org')return orgSheet(h);
 if(S.t==='pos'&&U.ui==='field')return fieldPos();
 if(S.t==='pos'){const ks=S.ks,one=ks.length===1,p=P(h,ks[0]);
-const hist=one?'<b>History</b>'+(p.ev.slice(-8).reverse().map(e=>`<div class=mu>${e.d} · ${e.t==='status'?SL[e.st]:e.t==='bag'?'Bag replaced':'Cage replaced'}</div>`).join('')||'<div class=mu>No events yet</div>'):'';
+const hist=one?'<b>History</b>'+(p.ev.slice(-8).reverse().map(e=>`<div class=mu>${e.d} · ${e.t==='status'?SL[e.st]:e.t==='bag'?'Bag replaced':'Cage replaced'}${who(h,e)}</div>`).join('')||'<div class=mu>No events yet</div>'):'';
 return `<div class=sh><div class=hd><b>${esc(S.title)}</b><button data-a=close class=b>Close</button></div>
 <div class=sts>${SL.map((l,i)=>`<button data-a=st data-n=${i} class="b st s${i}${one&&p.st===i?' cur':''}">${ic(i)}${l}</button>`).join('')}</div>
 <div class=two><button class=b data-a=rep data-t=bag>Bag replaced today</button><button class=b data-a=rep data-t=cage>Cage replaced today</button></div>
@@ -131,7 +150,7 @@ else if(a==='map')V.row=null;
 else if(a==='next'||a==='prev'){
 // Gloves tap twice, and a double tap here would skip a row.
 if(Date.now()-(V.moved||0)<450)return;V.moved=Date.now();
-const s=stepRow(h,a==='next'?1:-1);if(s){V.comp=s.c;V.row=s.r}else V.row=null;scrollTo(0,0)}
+const s=stepRow(h,a==='next'?1:-1);if(s){V.comp=s.c;V.row=s.r}else{V.row=null;if(visit(h))S={t:'fin'}}scrollTo(0,0)}
 else if(a==='row')S={t:'pos',ks:Array.from({length:h.cols},(_,b)=>d.c+'.'+d.r+'.'+b),title:'Comp '+(+d.c+1)+' · Row '+(+d.r+1)+' (all '+h.cols+' bags)'};
 else if(a==='st'){change(h,S.ks,at(h,S.ks)+': '+SL[d.n],()=>setSt(h,S.ks,+d.n));S=null}
 else if(a==='rep'){change(h,S.ks,at(h,S.ks)+': new '+d.t,()=>repl(h,S.ks,d.t));S=null}
@@ -141,16 +160,26 @@ else if(a==='new')S={t:'bh'};
 else if(a==='edit')S={t:'bh',id:h.id};
 else if(a==='bk')S={t:'bk'};
 else if(a==='org')S={t:'org'};
+else if(a==='start')S={t:'start'};
+else if(a==='begin'){const g=i=>$('#v_'+i).value.trim(),v={id:uid(),d:g('d')||today(),tech:g('tech'),cust:g('cust')};if(v.d!==today())v.bk=1;
+change(h,[],'started inspection',()=>h.visits.push(v));U.tech=v.tech;Data.savePrefs(U);S=null}
+else if(a==='fin')S={t:'fin'};
+else if(a==='finish'){change(h,[],'finished inspection',()=>{visit(h).end=today()});V.br=V.row=null;S=null}
+else if(a==='visit')S={t:'visit',id:d.id};
+else if(a==='delvisit'){if(!S.cd)S.cd=1;else{const id=S.id;change(h,Object.keys(h.pos).filter(k=>h.pos[k].ev.some(e=>e.vi===id)),'deleted visit',()=>{h.visits=h.visits.filter(v=>v.id!==id);for(const k in h.pos)h.pos[k].ev.forEach(e=>{if(e.vi===id)delete e.vi})});S=null}}
 else if(a==='setorg'){h.org=d.o;V.turned=true;S=null}
 else if(a==='close')S=null;
 else if(a==='cp'){const x=$('#bk');x.select();try{document.execCommand('copy')}catch(_){}$('#msg').textContent='Copied, or selected for you to copy.';return}
 else if(a==='imp'){try{D=Data.importText($('#bk').value);UN=[];V.id=null;S=null}catch(x){$('#msg').textContent=x.message;return}}
 else if(a==='savebh'){const n=i=>$('#f_'+i),cl=v=>Math.max(1,Math.min(30,parseInt(v)||1));
 const o={name:n('name').value.trim()||'Untitled baghouse',site:n('site').value.trim(),comps:Math.min(cl(n('comps').value),12),rows:cl(n('rows').value),cols:cl(n('cols').value),stag:n('stag').checked};
-if(S.id)Object.assign(h,o);else{const x={id:uid(),org:'tl',pos:{},...o},i=n('inst').value,m=n('media').value.trim();
+if(S.id)Object.assign(h,o);else{const x={id:uid(),org:'tl',visits:[],pos:{},...o},i=n('inst').value,m=n('media').value.trim();
 if(i||m)keys(x).forEach(k=>{x.pos[k]={st:0,inst:i,media:m,ev:[]}});D.bh.push(x);V.id=x.id;V.comp=0}S=null}
 else if(a==='delbh'){if(S.cd){D.bh=D.bh.filter(x=>x.id!==V.id);V.id=null;S=null}else S.cd=1}
 save();render()});
+document.addEventListener('change',e=>{const f=e.target.dataset.v;if(!f||!S||S.t!=='visit')return;const h=H(),x=h.visits.find(v=>v.id===S.id),val=e.target.value.trim();
+if(f==='d'&&!val){e.target.value=x.d;return}
+change(h,[],'edited visit',()=>{x[f]=val});save();rApp()});
 document.addEventListener('change',e=>{const f=e.target.dataset.f;if(!f||!S||S.t!=='pos')return;const h=H(),v=e.target.value;
 change(h,S.ks,at(h,S.ks)+': '+{inst:'install date',media:'media',note:'note'}[f],()=>S.ks.forEach(k=>{if(S.ks.length>1&&!v)return;E(h,k)[f]=v}));save();rApp()});
 ['input','change'].forEach(t=>document.addEventListener(t,e=>{if(/^f_(rows|cols|stag)$/.test(e.target.id))pv()}));

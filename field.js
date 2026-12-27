@@ -2,7 +2,7 @@
    One job per screen, giant targets, no stats and no history. Those live in office.js. */
 
 function fieldList(){
-  const cards=D.bh.map(h=>`<button class=fcard data-a=open data-id=${h.id}><b>${esc(h.name)}</b>${h.site?`<span>${esc(h.site)}</span>`:''}</button>`).join('');
+  const cards=D.bh.map(h=>`<button class=fcard data-a=open data-id=${h.id}><b>${esc(h.name)}</b>${h.site?`<span>${esc(h.site)}</span>`:''}${visit(h)?'<span class=open>Inspection in progress</span>':''}</button>`).join('');
   return `<header><b class=brand>Tubesheetly</b><span class=sp></span>${modeSwitch()}</header>${warn()}
 <main class=flist><h1>Pick a baghouse</h1>${cards||'<p class="mu nt">No baghouses on this device yet.</p>'}
 <button class="b big" data-a=new>${ic('add')}New baghouse</button></main>`}
@@ -11,11 +11,15 @@ function fieldDetail(h){
   if(V.row!=null)return fieldWalk(h);
   const c=comp(h);
   return `<header><button data-a=home class="b sq" aria-label="Back to baghouses">${ic('back')}</button><b class=t>${esc(h.name)}</b></header>${warn()}
-<div class=strip><button class=b data-a=org>Turn map</button></div>
+${strip(h)}
 ${compTabs(h,c)}
 <main class=fmain><div class=grid data-keep=map>${grid(h,c)}</div>
 <div class=door>Access door side</div></main>
 <footer class=bar>${brushes()}<div class=acts>${undoBtn(h)}<button class="b big p" data-a=walk>Walk the rows</button></div></footer>`}
+
+// Starting an inspection is optional. Bags can be marked without one.
+function strip(h){const v=visit(h);
+  return `<div class=strip>${v?`<div class=vis><b>Inspecting</b><span>${[v.tech,nice(v.d)].filter(Boolean).map(esc).join(', ')}</span></div><button class=b data-a=fin>Finish</button>`:'<button class="b grow" data-a=start>Start inspection</button>'}<button class=b data-a=org>Turn map</button></div>`}
 
 // Sheet for one bag, or one whole row. Same actions as office, without dates, media, notes or history.
 function fieldPos(){
@@ -41,7 +45,7 @@ function fieldWalk(h){
   const c=comp(h),r=V.row=Math.min(V.row,h.rows-1),nx=stepRow(h,1),pv=stepRow(h,-1);
   // Long rows wrap after 5 or 10 bags, which is easier to count than an odd number.
   const fit=Math.floor((innerWidth-14)/72),per=h.cols<=fit?h.cols:fit>=10?10:fit>=5?5:fit;
-  const nextText=!nx?'Done':nx.c!==c?`Next: comp ${nx.c+1}`:'Next row';
+  const nextText=!nx?(visit(h)?'Finish':'Done'):nx.c!==c?`Next: comp ${nx.c+1}`:'Next row';
   return `<header><button data-a=map class="b sq" aria-label="Back to map">${ic('back')}</button><div class=wt role=status><b>Row ${r+1} of ${h.rows}</b><span>${h.comps>1?`Comp ${c+1}, `:''}${esc(h.name)}</span></div></header>${warn()}
 <div class=prog aria-hidden=true>${Array.from({length:h.rows},(_,i)=>`<i class="${i<r?'past':i===r?'now':''}"></i>`).join('')}</div>
 <main class="fmain wmain"><div class=wrow style="--per:${per}">${order(h.cols,flipC(h)).map(b=>cellBtn(h,c,r,b)).join('')}</div></main>

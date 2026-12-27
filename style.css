@@ -42,7 +42,7 @@ h1{font-size:20px;line-height:1.2;margin:0}
 .cell.s1,.cell.s2,.cell.s3,.cell.s4{color:var(--ink);border-color:transparent}
 .cell.s1{background:var(--s1)}.cell.s2{background:var(--s2)}.cell.s3{background:var(--s3)}.cell.s4{background:var(--s4)}
 .cell.age{border-width:3px}
-.rl{position:sticky;left:0;z-index:1;width:42px;height:var(--cell);border:0;padding:0;background:var(--bg);color:var(--mu);font-weight:700;flex:none}
+.rl{position:sticky;left:0;z-index:1;box-shadow:0 0 0 2px var(--bg);width:42px;height:var(--cell);border:0;padding:0;background:var(--bg);color:var(--mu);font-weight:700;flex:none}
 
 /* Status buttons: a color bar, an icon and a word, so any one of them is enough. */
 .st{justify-content:flex-start;text-align:left;white-space:normal;line-height:1.15}
@@ -77,6 +77,8 @@ input,textarea{display:block;width:100%;margin-top:4px;padding:10px;min-height:4
 .org{flex-direction:column;padding:14px;min-height:110px}
 .mini{width:84px;fill:var(--rg)}.mini .one{fill:var(--ac)}
 
+.wide{width:100%}.stack{display:grid;gap:10px}.sum{font-size:18px}
+
 /* Field mode: sized for gloves. Nothing that gets tapped is under 56px. */
 [data-ui=field]{
 .b{min-height:60px;padding:0 18px;border-width:2px;border-radius:14px;font-size:18px}
@@ -85,10 +87,14 @@ header .t{font-size:20px}
 .brand{font-size:20px}
 .msw button{min-height:56px;font-size:17px}
 .strip{display:flex;align-items:center;gap:10px;padding:10px 12px 0}
+.grow{flex:1}
+.vis{flex:1;min-width:0;line-height:1.25}.vis b{display:block;font-size:18px}.vis span{display:block;color:var(--mu);font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fcard .open{color:var(--ac);font-weight:650}
+.sum{font-size:20px}
 .comps{padding:10px 12px 0;margin:0}
 .org{min-height:124px;padding:12px}
 .comps .on{background:var(--tx);border-color:var(--tx);box-shadow:none;color:var(--bg)}
-.flist{display:grid;gap:12px;max-width:640px}
+.flist{display:grid;gap:12px;width:100%;max-width:640px;margin:0 auto}
 h1{font-size:26px;margin:8px 0 4px}
 .fcard{display:grid;align-content:center;gap:2px;min-height:96px;padding:14px 18px;text-align:left;background:var(--cd);border:2px solid var(--bd);border-radius:16px}
 .fcard b{font-size:22px;line-height:1.2}.fcard span{color:var(--mu);font-size:17px}
@@ -101,7 +107,7 @@ h1{font-size:26px;margin:8px 0 4px}
 .fsts{gap:10px;margin:14px 0 22px}.fsts .b{min-height:76px;font-size:20px;gap:12px;padding:0 14px}.fsts .s0{grid-column:1/-1}
 .two{gap:10px}.three{grid-template-columns:1fr}
 /* The bottom bar holds what gets used most, in reach of a thumb. */
-.bar{position:sticky;bottom:0;z-index:5;display:grid;gap:10px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:var(--cd);border-top:1px solid var(--bd)}
+.bar{position:sticky;bottom:0;z-index:5;display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:var(--cd);border-top:1px solid var(--bd)}
 .acts{display:flex;gap:10px}.acts .b{flex:1;min-width:0}
 /* Walk mode */
 .wt{line-height:1.2;min-width:0}.wt b{display:block;font-size:26px}.wt span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mu);font-size:16px}
@@ -117,7 +123,7 @@ h1{font-size:26px;margin:8px 0 4px}
 .brs .b{padding:0 6px;gap:6px;font-size:16px}.brs .ic{width:1.75em;height:1.75em}
 .brs .pick{background:var(--c);border-color:var(--c);color:var(--ink)}.brs .pick .ic{background:none}
 @media(min-width:760px){.brs{grid-template-columns:repeat(6,minmax(0,1fr))}.brs .b{min-height:72px;padding:0 12px;font-size:18px}}
-.undo{justify-content:flex-start}.undo small{font-size:15px;max-width:none}
+.undo{justify-content:flex-start;white-space:normal;padding:4px 14px}.undo small{font-size:15px;line-height:1.2;max-width:none;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
 #app{min-height:100dvh;display:flex;flex-direction:column}
 .fmain{flex:1;width:100%;min-width:0}
 label{font-size:17px}input,textarea{font-size:20px;min-height:60px}
@@ -126,6 +132,11 @@ label{font-size:17px}input,textarea{font-size:20px;min-height:60px}
 }
 
 /* Office mode */
+h2{font-size:16px;margin:0 0 8px}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:8px 14px 8px 0;border-bottom:1px solid var(--bd);vertical-align:top}th{color:var(--mu);font-weight:600;white-space:nowrap}
+tbody tr:last-child td{border-bottom:0}.num{text-align:right}
+.lnk{border:0;background:none;padding:0;min-height:28px;color:var(--ac);font-weight:650;text-decoration:underline;text-underline-offset:3px;white-space:nowrap;text-align:left}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.chips span{background:var(--cd);border:1px solid var(--bd);border-radius:20px;padding:3px 10px;font-size:14px}
 .leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--mu);margin-bottom:10px}.leg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
 .bom{display:flex;gap:8px;text-align:center}.bom div{flex:1}.bom b{display:block;font-size:26px}
