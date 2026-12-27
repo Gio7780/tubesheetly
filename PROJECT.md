@@ -23,6 +23,7 @@ The storage key `bhm.v1` must never change. Renaming it would hide users' saved 
 
 ## Two modes
 - Field: for the tech inside the baghouse. Always dark, one job per screen, no stats and no history. Nothing that gets tapped is under 56px. If a feature needs reading or typing, it belongs in office mode.
+- Field mode keeps the screen on (Screen Wake Lock). It needs HTTPS or localhost.
 - Office: for planning and quoting. Stats, dates, notes, history, backup. Follows the light or dark setting of the computer.
 - Both modes edit the same data. The chosen mode is a preference of the device, so it is not part of a backup.
 - Marking in the field is "paint": pick a status once, then tap every bag that has it. Tapping a bag twice must stay harmless.

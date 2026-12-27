@@ -128,7 +128,19 @@ el.querySelectorAll('[data-keep]').forEach(x=>{const p=keep[x.dataset.keep];if(p
 // A fresh or turned map starts on the side where bag 1 is.
 const m=el.querySelector('[data-keep=map]');if(m&&(!keep.map||V.turned))m.scrollLeft=flipC(h)?m.scrollWidth:0;V.turned=false;
 const n=at&&el.querySelector(at);if(n)n.focus({preventScroll:true})};
-function setUI(m){U.ui=m;document.documentElement.dataset.ui=m;$('meta[name=theme-color]').content=m==='field'?'#0a0c0d':'#0f766e';Data.savePrefs(U)}
+// Keep the screen on in field mode. The browser drops the lock when the app is hidden and may refuse it on low
+// battery, so ask again when the app comes back and on every tap. Old browsers without this feature just dim as usual.
+let WL=null,wlBusy=false;
+async function awake(){
+if(!navigator.wakeLock||wlBusy)return;
+const want=()=>U.ui==='field'&&document.visibilityState==='visible';
+if(!want()){if(WL)WL.release().catch(()=>{});WL=null;return}
+if(WL&&!WL.released)return;
+wlBusy=true;try{WL=await navigator.wakeLock.request('screen')}catch(e){WL=null}wlBusy=false;
+if(WL&&!want()){WL.release().catch(()=>{});WL=null}}
+document.addEventListener('visibilitychange',awake);
+document.addEventListener('click',awake);
+function setUI(m){U.ui=m;awake();document.documentElement.dataset.ui=m;$('meta[name=theme-color]').content=m==='field'?'#0a0c0d':'#0f766e';Data.savePrefs(U)}
 const rSheet=()=>{$('#sheet').innerHTML=S?sheet():'';$('#sheet').className=S?'on':'';pv()};
 const render=()=>{rApp();rSheet()};
 document.addEventListener('click',e=>{
