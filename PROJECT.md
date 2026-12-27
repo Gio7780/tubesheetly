@@ -21,11 +21,19 @@ The storage key `bhm.v1` must never change. Renaming it would hide users' saved 
 - Mood: [TO FILL]
 - Rules: big tap targets, high contrast.
 
+## Two modes
+- Field: for the tech inside the baghouse. Always dark, one job per screen, no stats and no history. Nothing that gets tapped is under 56px. If a feature needs reading or typing, it belongs in office mode.
+- Office: for planning and quoting. Stats, dates, notes, history, backup. Follows the light or dark setting of the computer.
+- Both modes edit the same data. The chosen mode is a preference of the device, so it is not part of a backup.
+- A status always shows its icon as well as its color. Colors alone fail in dust, headlamp light and for colorblind techs.
+
 ## Files
 - index.html: shell and PWA tags
-- style.css: styles (light and dark via CSS variables)
-- data.js: THE ONLY storage code. API: `Data.load()`, `Data.save(state)` (both async), `Data.exportText(state)`, `Data.importText(text)`
-- app.js: UI and logic. Must never touch localStorage directly.
+- style.css: styles (colors via CSS variables; field rules sit under `[data-ui=field]`)
+- data.js: THE ONLY storage code. API: `Data.load()`, `Data.save(state)` (both async), `Data.exportText(state)`, `Data.importText(text)`, plus `Data.loadPrefs()` and `Data.savePrefs(prefs)` for device preferences
+- app.js: state, actions and pieces both modes share. Must never touch localStorage directly.
+- field.js: field mode screens
+- office.js: office mode screens
 - sw.js: offline cache. Bump `CACHE` on every deploy.
 - manifest.webmanifest and icons: installable app
 

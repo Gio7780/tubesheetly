@@ -1,8 +1,14 @@
 
-const SC=['#22c55e','#eab308','#ef4444','#f97316','#38bdf8'],SL=['OK','UV leak','Torn bag','Damaged cage','Plugged'],MO=2.63e9;
+/* App core: state, shared pieces and every action. Screens are in field.js and office.js. */
+const SL=['OK','UV leak','Torn bag','Damaged cage','Plugged'],MO=2.63e9;
 const $=s=>document.querySelector(s),today=()=>new Date().toISOString().slice(0,10),uid=()=>Math.random().toString(36).slice(2,9);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let D={bh:[]},V={id:null,comp:0,mode:'st'},S=null,fail=false;
+// D: saved data. U: this device's preferences. V: what is on screen. S: the open sheet.
+let D={bh:[]},U={},V={id:null,comp:0,mode:'st'},S=null,fail=false;
+// Icons, so a status never depends on color alone: colors wash out in dust and headlamp light.
+const IC={0:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',1:'<path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z" fill="currentColor"/>',2:'<path d="M15 2L8 10l8 4-7 8"/>',3:'<path d="M6 3v18M12 3v18M18 3v18M4 8h16M4 16h16"/>',4:'<path d="M5 5l14 14M19 5L5 19"/>',
+add:'<path d="M12 4v16M4 12h16"/>',back:'<path d="M15 4l-8 8 8 8"/>'};
+const ic=n=>`<svg class=ic viewBox="0 0 24 24" aria-hidden=true>${IC[n]}</svg>`;
 const save=()=>Data.save(D).then(ok=>{if(fail===ok){fail=!ok;rApp()}});
 const H=()=>D.bh.find(x=>x.id===V.id);
 const P=(h,k)=>h.pos[k]||{st:0,ev:[]},E=(h,k)=>h.pos[k]||(h.pos[k]={st:0,ev:[]});
@@ -21,32 +27,29 @@ function setSt(h,ks,st){ks.forEach(k=>{const p=E(h,k);if(p.st!==st){p.st=st;p.ev
 function repl(h,ks,t){ks.forEach(k=>{const p=E(h,k);if(p.st===4)return;
 if(t==='cage'){if(p.st===3)p.st=0;p.ev.push({d:today(),t:'cage'})}
 else{p.inst=today();if(p.st===1||p.st===2)p.st=0;p.ev.push({d:today(),t:'bag'})}})}
-function cs(p){let bg='var(--cd)',fg='var(--tx)';
-if(V.mode==='age'){if(p.inst){const m=(Date.now()-new Date(p.inst))/MO;bg='hsl('+(130-130*Math.min(m/36,1))+',60%,38%)';fg='#fff'}else bg='var(--bd)'}
-else if(p.st){bg=SC[p.st];fg='#0b1220'}
-return 'background:'+bg+';color:'+fg+';border-color:'+SC[p.st]}
-function list(){return `<header><b>Tubesheetly</b>${fail?'<span class=w>Not saving. Use Backup.</span>':''}<span class=sp></span><button data-a=bk class=b>Backup</button><button data-a=new class="b p">New baghouse</button></header><main>`+
-(D.bh.map(h=>{const s=stats(h);return `<div class=card data-a=open data-id=${h.id}><b>${esc(h.name)}</b><div class=mu>${esc(h.site)}</div><div class=mu>${s.n} bags · ${s.f} faults · avg age ${av(s)}</div></div>`}).join('')||'<p class=mu>No baghouses yet. Tap New baghouse to add one.</p>')+
-'<p class="mu nt">Everything is saved on this device only. Use Backup to copy it somewhere safe.</p></main>'}
-function detail(h){const s=stats(h),c=V.comp<h.comps?V.comp:0;let g='';
-for(let r=0;r<h.rows;r++){g+=`<div class=row><button class=rl data-a=row data-c=${c} data-r=${r}>R${r+1}</button><div class=cells style="${h.stag&&r%2?'margin-left:19px':''}">`;
-for(let b=0;b<h.cols;b++){const k=c+'.'+r+'.'+b;g+=`<button class=cell data-a=cell data-k=${k} style="${cs(P(h,k))}">${b+1}</button>`}g+='</div></div>'}
-const tabs=Array.from({length:h.comps},(_,i)=>`<button class="b${i===c?' on':''}" data-a=tab data-c=${i}>Comp ${i+1}</button>`).join('');
-const leg=V.mode==='age'?'<span><i style="background:hsl(130,60%,38%)"></i>New</span><span><i style="background:hsl(0,60%,38%)"></i>36+ months</span><span><i style="background:var(--bd)"></i>No install date</span><span>Ring = fault status</span>':SL.map((l,i)=>`<span><i style="background:${SC[i]}"></i>${l}</span>`).join('');
-return `<header><button data-a=home class=b aria-label=Back>‹</button><b class=t>${esc(h.name)}</b><span class=sp></span><button data-a=edit class=b>Edit</button></header><main>
-<div class=chips><span>${s.n} bags</span><span>${s.f} faults (${(100*s.f/s.n).toFixed(1)}%)</span><span>Avg age ${av(s)}</span></div>
-<div class=seg>${tabs}</div>
-<div class=seg><button class="b${V.mode==='st'?' on':''}" data-a=mode data-m=st>Fault status</button><button class="b${V.mode==='age'?' on':''}" data-a=mode data-m=age>Bag age</button></div>
-<div class=grid>${g}</div><div class=leg>${leg}</div>
-<div class=card><b>Parts needed</b><div class=bom><div><b>${s.bags}</b><span class=mu>Bags</span></div><div><b>${s.cages}</b><span class=mu>Cages</span></div><div><b>${s.plugs}</b><span class=mu>Plugged on file</span></div></div></div>
-${s.f>=2&&s.r1/s.f>0.5?`<div class=hint>Pattern hint, unverified: ${Math.round(100*s.r1/s.f)}% of faults are in Row 1. Check the inlet baffle for dust abrasion.</div>`:''}
-<button class="b p" style="width:100%" data-a=repflag>${V.conf?'Tap again to confirm':'Mark flagged bags and cages as replaced'}</button>
-<p class=mu>Tap a bag to set status, dates and notes. Tap a row label to update the whole row.</p></main>`}
+const comp=h=>V.comp<h.comps?V.comp:0;
+const warn=()=>fail?'<div class=warn role=alert>Not saving on this device. <button class=b data-a=bk>Back up now</button></div>':'';
+const modeSwitch=()=>`<div class=msw role=group aria-label="App mode">${[['field','Field'],['office','Office']].map(([k,l])=>`<button data-a=ui data-m=${k} aria-pressed=${U.ui===k}>${l}</button>`).join('')}</div>`;
+const compTabs=(h,c)=>h.comps<2?'':`<div class="seg comps" data-keep=comps>${Array.from({length:h.comps},(_,i)=>`<button class="b${i===c?' on':''}" aria-pressed=${i===c} data-a=tab data-c=${i}>Comp ${i+1}</button>`).join('')}</div>`;
+// Tubesheet positions. cellCls, cellSty and cellIn are separate so one bag can be redrawn in place.
+const cellCls=p=>'cell '+(V.mode==='age'&&U.ui==='office'?'age':'s'+p.st);
+const cellSty=p=>{if(V.mode!=='age'||U.ui!=='office')return '';
+if(!p.inst)return 'background:var(--bd);border-color:var(--s'+p.st+')';
+const m=(Date.now()-new Date(p.inst))/MO;return 'color:#fff;background:hsl('+(130-130*Math.min(m/36,1))+',60%,38%);border-color:var(--s'+p.st+')'};
+const cellIn=(p,b)=>`<b>${b+1}</b>${p.st?ic(p.st):''}`;
+const cellLbl=(p,r,b)=>`Row ${r+1}, bag ${b+1}: ${SL[p.st]}`;
+function grid(h,c){let g='';
+for(let r=0;r<h.rows;r++){g+=`<div class=row><button class=rl data-a=row data-c=${c} data-r=${r} aria-label="Row ${r+1}">R${r+1}</button><div class="cells${h.stag&&r%2?' off':''}">`;
+for(let b=0;b<h.cols;b++){const k=c+'.'+r+'.'+b,p=P(h,k);g+=`<button class="${cellCls(p)}" style="${cellSty(p)}" data-a=cell data-k=${k} aria-label="${cellLbl(p,r,b)}">${cellIn(p,b)}</button>`}g+='</div></div>'}
+return `<div class=ts style="--cols:${h.cols}">${g}</div>`}
+// Number box with big minus and plus buttons, so nobody has to type with gloves on.
+const step=(l,f,v,max)=>`<div class=stp><label for=f_${f}>${l}</label><button class=b data-a=step data-f=${f} data-n=-1 aria-label="Fewer: ${l}">−</button><input id=f_${f} type=number inputmode=numeric min=1 max=${max} value=${v}><button class=b data-a=step data-f=${f} data-n=1 aria-label="More: ${l}">+</button></div>`;
 function sheet(){const h=H();
+if(S.t==='pos'&&U.ui==='field')return fieldPos();
 if(S.t==='pos'){const ks=S.ks,one=ks.length===1,p=P(h,ks[0]);
 const hist=one?'<b>History</b>'+(p.ev.slice(-8).reverse().map(e=>`<div class=mu>${e.d} · ${e.t==='status'?SL[e.st]:e.t==='bag'?'Bag replaced':'Cage replaced'}</div>`).join('')||'<div class=mu>No events yet</div>'):'';
 return `<div class=sh><div class=hd><b>${esc(S.title)}</b><button data-a=close class=b>Close</button></div>
-<div class=sts>${SL.map((l,i)=>`<button data-a=st data-n=${i} class="b${one&&p.st===i?' on':''}" style="border-color:${SC[i]}">${l}</button>`).join('')}</div>
+<div class=sts>${SL.map((l,i)=>`<button data-a=st data-n=${i} class="b st s${i}${one&&p.st===i?' cur':''}">${ic(i)}${l}</button>`).join('')}</div>
 <div class=two><button class=b data-a=rep data-t=bag>Bag replaced today</button><button class=b data-a=rep data-t=cage>Cage replaced today</button></div>
 <label>Installed<input type=date data-f=inst value="${one?esc(p.inst):''}"></label>
 <label>Media and part number<input data-f=media value="${one?esc(p.media):''}" placeholder="e.g. PTFE felt 16 oz"></label>
@@ -54,10 +57,10 @@ ${one?`<label>Note<textarea data-f=note rows=2>${esc(p.note)}</textarea></label>
 if(S.t==='bh'){const x=S.id?H():{name:'',site:'',comps:2,rows:8,cols:12,stag:false};
 return `<div class=sh><div class=hd><b>${S.id?'Edit baghouse':'New baghouse'}</b><button data-a=close class=b>Cancel</button></div>
 <label>Name<input id=f_name value="${esc(x.name)}"></label><label>Site or customer<input id=f_site value="${esc(x.site)}"></label>
-<div class=three><label>Compartments<input id=f_comps type=number min=1 max=12 value=${x.comps}></label><label>Rows<input id=f_rows type=number min=1 max=30 value=${x.rows}></label><label>Bags per row<input id=f_cols type=number min=1 max=30 value=${x.cols}></label></div>
+<div class=three>${step('Compartments','comps',x.comps,12)}${step('Rows','rows',x.rows,30)}${step('Bags per row','cols',x.cols,30)}</div>
 <label class=ck><input id=f_stag type=checkbox ${x.stag?'checked':''}> Staggered pattern</label>
 <div id=pv style="margin:6px 0 8px"></div>
-${S.id?'':'<label>Install date for all bags (optional)<input id=f_inst type=date></label><label>Media and part number (optional)<input id=f_media></label>'}
+${S.id||U.ui==='field'?'':'<label>Install date for all bags (optional)<input id=f_inst type=date></label><label>Media and part number (optional)<input id=f_media></label>'}
 <button class="b p" style="width:100%;margin-bottom:8px" data-a=savebh>Save baghouse</button>${S.id?`<button class="b d" style="width:100%" data-a=delbh>${S.cd?'Tap again to delete for good':'Delete baghouse'}</button>`:''}</div>`}
 return `<div class=sh><div class=hd><b>Backup and restore</b><button data-a=close class=b>Close</button></div>
 <p class=mu>Copy this text and keep it safe. To restore, paste a backup over it and tap Import. Import replaces everything on this device.</p>
@@ -66,15 +69,24 @@ function pv(){const el=$('#pv');if(!el)return;const n=i=>$('#f_'+i),cl=v=>Math.m
 const rows=cl(n('rows').value),cols=cl(n('cols').value),st=n('stag').checked;let g='';
 for(let r=0;r<rows;r++)g+=`<div style="display:flex;gap:2px;width:max-content;margin-bottom:2px${st&&r%2?';margin-left:5px':''}">`+'<i style="display:block;width:8px;height:8px;border-radius:50%;background:var(--ac);flex:none"></i>'.repeat(cols)+'</div>';
 el.innerHTML=`<div style="overflow-x:auto;padding:2px 0">${g}</div><div class=mu>${rows*cols} bags</div>`}
-const rApp=()=>{const h=V.id&&H();$('#app').innerHTML=h?detail(h):list()};
+// Redraw, but keep scroll positions and keyboard focus. Losing your place on the map means marking the wrong bag.
+const rApp=()=>{const h=V.id&&H(),f=U.ui==='field',el=$('#app'),keep={},act=document.activeElement;
+const at=el.contains(act)&&act.dataset.a?Object.entries(act.dataset).map(([k,v])=>`[data-${k}="${v}"]`).join(''):'';
+el.querySelectorAll('[data-keep]').forEach(x=>keep[x.dataset.keep]=[x.scrollLeft,x.scrollTop]);
+el.innerHTML=h?(f?fieldDetail(h):officeDetail(h)):(f?fieldList():officeList());
+el.querySelectorAll('[data-keep]').forEach(x=>{const p=keep[x.dataset.keep];if(p)[x.scrollLeft,x.scrollTop]=p});
+const n=at&&el.querySelector(at);if(n)n.focus({preventScroll:true})};
+function setUI(m){U.ui=m;document.documentElement.dataset.ui=m;$('meta[name=theme-color]').content=m==='field'?'#0a0c0d':'#0f766e';Data.savePrefs(U)}
 const rSheet=()=>{$('#sheet').innerHTML=S?sheet():'';$('#sheet').className=S?'on':'';pv()};
 const render=()=>{rApp();rSheet()};
 document.addEventListener('click',e=>{
 if(e.target.id==='sheet'){S=null;rSheet();return}
 const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a,d=t.dataset,h=V.id&&H(),wc=V.conf;
 if(a!=='repflag')V.conf=0;
-if(a==='open'){V.id=d.id;V.comp=0}
-else if(a==='home')V.id=null;
+if(a==='step'){const i=$('#f_'+d.f);i.value=Math.max(1,Math.min(+i.max,(parseInt(i.value)||1)+ +d.n));pv();return}
+if(a==='ui')setUI(d.m);
+else if(a==='open'){V.id=d.id;V.comp=0;scrollTo(0,0)}
+else if(a==='home'){V.id=null;scrollTo(0,0)}
 else if(a==='tab')V.comp=+d.c;
 else if(a==='mode')V.mode=d.m;
 else if(a==='cell'){const[c,r,b]=d.k.split('.').map(Number);S={t:'pos',ks:[d.k],title:'Comp '+(c+1)+' · Row '+(r+1)+' · Bag '+(b+1)}}
@@ -97,4 +109,7 @@ save();render()});
 document.addEventListener('change',e=>{const f=e.target.dataset.f;if(!f||!S||S.t!=='pos')return;const h=H(),v=e.target.value;
 S.ks.forEach(k=>{if(S.ks.length>1&&!v)return;E(h,k)[f]=v});save();rApp()});
 ['input','change'].forEach(t=>document.addEventListener(t,e=>{if(/^f_(rows|cols|stag)$/.test(e.target.id))pv()}));
-Data.load().then(s=>{D=s;if(!D.seeded){D.seeded=1;D.bh.push(demo());save()}render()});
+Promise.all([Data.load(),Data.loadPrefs()]).then(([s,u])=>{D=s;U=u;
+// First run: touch devices start in field mode, a PC with a mouse starts in office mode.
+setUI(U.ui||(matchMedia('(pointer:coarse)').matches?'field':'office'));
+if(!D.seeded){D.seeded=1;D.bh.push(demo());save()}render()});

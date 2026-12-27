@@ -1,7 +1,7 @@
 /* Storage layer. The UI must only talk to Data, never to localStorage directly.
    To move to IndexedDB or a cloud backend later, change only this file. */
 const Data=(()=>{
-const KEY='bhm.v1';
+const KEY='bhm.v1',PREFS='bhm.prefs';
 // MIG[i] upgrades schema version i to i+1. Never edit old entries, only append.
 const MIG=[d=>{d.v=1;return d}];
 const empty=()=>({v:MIG.length,bh:[]});
@@ -16,6 +16,9 @@ return{
     try{return t?migrate(JSON.parse(t)):empty()}
     catch(e){try{localStorage.setItem(KEY+'.corrupt',t)}catch(_){}return empty()}},
   async save(d){try{localStorage.setItem(KEY,JSON.stringify(d));return true}catch(e){return false}},
+  // Preferences belong to this device (field tablet or office PC), so they stay out of backups.
+  async loadPrefs(){try{return JSON.parse(localStorage.getItem(PREFS))||{}}catch(e){return{}}},
+  async savePrefs(p){try{localStorage.setItem(PREFS,JSON.stringify(p));return true}catch(e){return false}},
   exportText:d=>JSON.stringify(d),
   importText(t){let d;try{d=JSON.parse(t)}catch(e){throw new Error('That text is not a valid backup.')}
     d=migrate(d);
