@@ -45,8 +45,13 @@ function fieldWalk(h){
   const c=comp(h),r=V.row=Math.min(V.row,h.rows-1),nx=stepRow(h,1),pv=stepRow(h,-1);
   // Long rows wrap after 5 or 10 bags, which is easier to count than an odd number.
   const fit=Math.floor((innerWidth-14)/72),per=h.cols<=fit?h.cols:fit>=10?10:fit>=5?5:fit;
+  // Walkways next to this row, named by the side they are on as seen from the door.
+  const names=h.rot?['left','right']:['far','near'],i=order(h.rows,flipR(h)).indexOf(r),dr=decks(h,'r');
+  const side=n=>dr.includes(i+n)?`<div class=dk><span>Walkway, ${names[n]} side</span></div>`:'';
+  const cut=h.walk.filter(w=>w[0]==='b').map(w=>+w.slice(1)).filter(n=>n>0&&n<h.cols).sort((a,b)=>a-b);
+  const split=cut.length?`<p class=rowtip>Walkway between bags ${cut.map(n=>`${n} and ${n+1}`).join(', ')}</p>`:'';
   const nextText=!nx?(visit(h)?'Finish':'Done'):nx.c!==c?`Next: comp ${nx.c+1}`:'Next row';
   return `<header class=wh><button data-a=map class="b exit">${ic('map')}Exit to map</button><div class=wt role=status><b>Row ${r+1} of ${h.rows}</b><span>${h.comps>1?`Comp ${c+1}, `:''}${esc(h.name)}</span></div></header>${warn()}
 <div class=prog aria-hidden=true>${Array.from({length:h.rows},(_,i)=>`<i class="${i<r?'past':i===r?'now':''}"></i>`).join('')}</div>
-<main class="fmain wmain"><div class=wrow style="--per:${per}">${(h.rot?order(h.cols,false):order(h.cols,flipC(h))).map(b=>cellBtn(h,c,r,b)).join('')}</div>${h.rot?`<p class=rowtip>Bag 1 is at the ${flipC(h)?'near':'far'} end of the row</p>`:''}</main>
+<main class="fmain wmain">${side(0)}<div class=wrow style="--per:${per}">${(h.rot?order(h.cols,false):order(h.cols,flipC(h))).map(b=>cellBtn(h,c,r,b)).join('')}</div>${h.rot?`<p class=rowtip>Bag 1 is at the ${flipC(h)?'near':'far'} end of the row</p>`:''}${split}${side(1)}</main>
 <footer class=bar>${brushes()}<div class="acts wk">${undoBtn(h)}<button class="b go sq" data-a=prev aria-label="Previous row" ${pv?'':'disabled'}>${ic('back')}</button><button class="b go p" data-a=next>${nextText}${nx?ic('fwd'):ic(0)}</button></div></footer>`}

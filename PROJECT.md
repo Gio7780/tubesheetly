@@ -43,10 +43,11 @@ The storage key `bhm.v1` must never change. Renaming it would hide users' saved 
 - sw.js: offline cache. Bump `CACHE` on every deploy.
 - manifest.webmanifest and icons: installable app
 
-## Data model (schema version 4)
-`{ v, seeded, bh: [ { id, name, site, comps, rows, cols, stag, org, rot, visits: [ { id, d, tech, cust, end?, bk? } ], pos: { "comp.row.bag": { st, inst, media, note, ev: [ { d, t, st?, vi? } ] } } } ] }`
+## Data model (schema version 5)
+`{ v, seeded, bh: [ { id, name, site, comps, rows, cols, stag, org, rot, walk: [], visits: [ { id, d, tech, cust, end?, bk? } ], pos: { "comp.row.bag": { st, inst, media, note, ev: [ { d, t, st?, vi? } ] } } } ] }`
 - org: corner of row 1, bag 1 as seen from the access door: "tl", "tr", "bl" or "br" (t is far from the door, b is near it). 
 - rot: 0 when rows run side to side as seen from the door, 1 when they run away from it. org and rot only change how the map is drawn, never the position keys.
+- walk: walkways. "r3" lies between rows 3 and 4, "b5" cuts through every row after bag 5. 0 and the last number mean along the edge.
 - visits: one per inspection. d is its date. end is the date it was finished; a visit without end is the open one, at most one per baghouse. bk marks a visit entered later with an earlier date, so its changes get that date instead of today's.
 - ev.vi: id of the visit a change belongs to. Missing means it was made outside a visit, which is allowed.
 - st: 0 OK, 1 UV leak, 2 torn bag, 3 damaged cage, 4 plugged

@@ -9,7 +9,9 @@ d=>{d.bh.forEach(h=>{h.org='tl'});d.v=2;return d},
 // 3: visits group changes. Older events carry no visit id, and none is made up for them.
 d=>{d.bh.forEach(h=>{h.visits=[]});d.v=3;return d},
 // 4: rot is 0 when rows run side to side as seen from the door, 1 when they run away from it.
-d=>{d.bh.forEach(h=>{h.rot=0});d.v=4;return d}];
+d=>{d.bh.forEach(h=>{h.rot=0});d.v=4;return d},
+// 5: walk lists the walkways. "r3" lies between rows 3 and 4, "b5" cuts through every row after bag 5.
+d=>{d.bh.forEach(h=>{h.walk=[]});d.v=5;return d}];
 const empty=()=>({v:MIG.length,bh:[]});
 const migrate=d=>{
   if(!d||!Array.isArray(d.bh))throw new Error('That text is not a valid backup.');

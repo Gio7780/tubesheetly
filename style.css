@@ -77,6 +77,17 @@ input,textarea{display:block;width:100%;margin-top:4px;padding:10px;min-height:4
 .door{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 16px;padding:8px;color:var(--mu);font-weight:650;border-top:4px solid var(--rg)}
 .ts.v{display:flex;gap:var(--gap)}.v .row{flex-direction:column;margin:0}.v .cells{flex-direction:column;padding:0 0 calc((var(--cell) + var(--gap))/2)}.v .cells.off{padding:calc((var(--cell) + var(--gap))/2) 0 0}
 .v .rl{position:static;width:var(--cell);height:28px}
+/* Walkways: hatched like deck grating, so they never look like something to tap. */
+.dk{display:flex;align-items:center;height:26px;margin-bottom:var(--gap);border-radius:4px;color:var(--mu);font-size:13px;font-weight:650;background:repeating-linear-gradient(45deg,var(--bd) 0 3px,transparent 3px 9px)}
+.dk span{position:sticky;left:52px;margin:0 auto 0 52px;padding:0 8px;background:var(--bg)}
+.dkb{flex:none;width:calc(var(--cell)*.55);height:calc(100% + var(--gap));min-height:calc(var(--cell) + var(--gap));background:repeating-linear-gradient(45deg,var(--bd) 0 3px,transparent 3px 9px);margin-bottom:calc(-1*var(--gap))}
+.v .dk{width:26px;height:auto;margin:28px 0 0;writing-mode:vertical-rl}.v .dk span{position:static;margin:12px auto;padding:8px 0}
+.v .dkb{width:calc(var(--cell) + var(--gap));height:calc(var(--cell)*.55);min-height:0;margin:0 calc(-1*var(--gap)) 0 0}
+:root[data-ui=office] .dk span{background:var(--cd)}
+.wky{fill:var(--mu);opacity:.45}
+.tabs{display:flex;gap:8px;margin:12px 0 0}.tabs .b{flex:1;padding:0 6px}
+.mapset>.plan{display:block;margin:8px 0}
+.dws{display:grid;gap:8px;margin:12px 0}.dw{display:flex;align-items:center;gap:8px}.dw b{flex:1;line-height:1.2}
 /* Map setup */
 .ask{margin:14px 0 8px;font-size:17px;font-weight:650;line-height:1.3}
 .plb{display:grid;grid-template-columns:76px minmax(0,1fr) 76px;grid-template-rows:1fr 1fr;gap:8px}
@@ -120,6 +131,8 @@ input,textarea{display:block;width:100%;margin-top:4px;padding:10px;min-height:4
 [data-ui=field] .bar{position:sticky;bottom:0;z-index:5;display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:var(--cd);border-top:1px solid var(--bd)}
 [data-ui=field] .acts{display:flex;gap:10px}[data-ui=field] .acts .b{flex:1;min-width:0}
 [data-ui=field] .acts .p span{line-height:1.15}[data-ui=field] .acts small{display:block;font-size:15px;font-weight:550}
+[data-ui=field] .wmain .dk{width:100%;margin:14px 0;font-size:16px;height:34px}
+[data-ui=field] .wmain .dk span{position:static;margin:auto}
 [data-ui=field] .rowtip{margin:16px 0 0;text-align:center;color:var(--mu);font-size:17px}
 /* Walk mode. The exit is inverted and says where it goes, so it never looks like the way out of the baghouse. */
 [data-ui=field] .exit{background:var(--tx);border-color:var(--tx);color:var(--bg);padding:0 14px}

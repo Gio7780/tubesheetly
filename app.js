@@ -7,13 +7,13 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;',
 let D={bh:[]},U={},V={id:null,comp:0,mode:'st',row:null,br:null},S=null,fail=false;
 // Icons, so a status never depends on color alone: colors wash out in dust and headlamp light.
 const IC={0:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',1:'<path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z" fill="currentColor"/>',2:'<path d="M15 2L8 10l8 4-7 8"/>',3:'<path d="M6 3v18M12 3v18M18 3v18M4 8h16M4 16h16"/>',4:'<path d="M5 5l14 14M19 5L5 19"/>',
-add:'<path d="M12 4v16M4 12h16"/>',undo:'<path d="M9 5L4 10l5 5M4 10h10a6 6 0 0 1 0 12h-3"/>',fwd:'<path d="M9 4l8 8-8 8"/>',sun:'<circle cx="12" cy="12" r="4" fill="currentColor"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/>',moon:'<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="currentColor"/>',map:'<circle cx="6" cy="6" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/><circle cx="12" cy="12" r="2"/>',pen:'<path d="M4 20l1-4L16 5l3 3L8 19z"/>',you:'<circle cx="12" cy="6" r="3.5" fill="currentColor"/><path d="M5 21c0-5 3-8 7-8s7 3 7 8" fill="currentColor"/>',lr:'<path d="M3 12h18M7 7l-4 5 4 5M17 7l4 5-4 5"/>',ud:'<path d="M12 3v18M7 7l5-4 5 4M7 17l5 4 5-4"/>',back:'<path d="M15 4l-8 8 8 8"/>'};
+add:'<path d="M12 4v16M4 12h16"/>',undo:'<path d="M9 5L4 10l5 5M4 10h10a6 6 0 0 1 0 12h-3"/>',fwd:'<path d="M9 4l8 8-8 8"/>',sun:'<circle cx="12" cy="12" r="4" fill="currentColor"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/>',moon:'<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="currentColor"/>',map:'<circle cx="6" cy="6" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/><circle cx="12" cy="12" r="2"/>',pen:'<path d="M4 20l1-4L16 5l3 3L8 19z"/>',you:'<circle cx="12" cy="6" r="3.5" fill="currentColor"/><path d="M5 21c0-5 3-8 7-8s7 3 7 8" fill="currentColor"/>',lr:'<path d="M3 12h18M7 7l-4 5 4 5M17 7l4 5-4 5"/>',ud:'<path d="M12 3v18M7 7l5-4 5 4M7 17l5 4 5-4"/>',up:'<path d="M4 15l8-8 8 8"/>',down:'<path d="M4 9l8 8 8-8"/>',back:'<path d="M15 4l-8 8 8 8"/>'};
 const ic=n=>`<svg class=ic viewBox="0 0 24 24" aria-hidden=true>${IC[n]}</svg>`;
 const save=()=>Data.save(D).then(ok=>{if(fail===ok){fail=!ok;rApp()}});
 const H=()=>D.bh.find(x=>x.id===V.id);
 const P=(h,k)=>h.pos[k]||{st:0,ev:[]},E=(h,k)=>h.pos[k]||(h.pos[k]={st:0,ev:[]});
 const keys=h=>{const a=[];for(let c=0;c<h.comps;c++)for(let r=0;r<h.rows;r++)for(let b=0;b<h.cols;b++)a.push(c+'.'+r+'.'+b);return a};
-function demo(){const h={id:uid(),name:'Demo baghouse (sample data)',site:'Sample cement plant',comps:2,rows:6,cols:10,stag:true,org:'tl',rot:0,visits:[],pos:{}};
+function demo(){const h={id:uid(),name:'Demo baghouse (sample data)',site:'Sample cement plant',comps:2,rows:6,cols:10,stag:true,org:'tl',rot:0,walk:[],visits:[],pos:{}};
 const F={'0.0.1':1,'0.0.2':2,'0.0.3':2,'0.0.4':1,'0.0.6':1,'0.0.8':2,'0.3.9':1,'1.4.6':3,'1.5.9':4};
 keys(h).forEach(k=>{const[c,r,b]=k.split('.').map(Number),m=(r===0?30:6)+((c*7+r*3+b*5)%14),st=F[k]||0;
 h.pos[k]={st,inst:new Date(Date.now()-m*MO).toISOString().slice(0,10),media:'PTFE felt 16 oz',ev:st?[{d:today(),t:'status',st}]:[]}});return h}
@@ -80,12 +80,19 @@ const cellBtn=(h,c,r,b)=>{const k=c+'.'+r+'.'+b,p=P(h,k);return `<button class="
 // Orientation only changes the order things are drawn in. Saved keys stay comp.row.bag, whatever the view.
 // org is the corner of bag 1 and rot says whether rows run away from the door, so rot swaps which half of org flips what.
 const flipR=h=>h.rot?h.org[1]==='r':h.org[0]==='b',flipC=h=>h.rot?h.org[0]==='b':h.org[1]==='r';
+// Walkways of one kind ('r' or 'b') as positions in drawing order: 2 means before the third line drawn.
+const decks=(h,t)=>{const n=t==='r'?h.rows:h.cols,f=t==='r'?flipR(h):flipC(h);
+return h.walk.filter(w=>w[0]===t&&+w.slice(1)<=n).map(w=>f?n-w.slice(1):+w.slice(1)).sort((a,b)=>a-b)};
 const isOff=(h,r)=>h.stag&&(r%2===1)!==flipC(h);
 const order=(n,flip)=>Array.from({length:n},(_,i)=>flip?n-1-i:i);
-function grid(h,c){let g='';
-for(const r of order(h.rows,flipR(h))){g+=`<div class=row><button class=rl data-a=row data-c=${c} data-r=${r} aria-label="Row ${r+1}">R${r+1}</button><div class="cells${isOff(h,r)?' off':''}">`;
-for(const b of order(h.cols,flipC(h)))g+=cellBtn(h,c,r,b);g+='</div></div>'}
-return `<div class="ts${h.rot?' v':''}" style="--cols:${h.rot?h.rows:h.cols}">${g}</div>`}
+function grid(h,c){let g='';const dr=decks(h,'r'),db=decks(h,'b'),dk='<div class=dk><span>Walkway</span></div>',rs=order(h.rows,flipR(h)),bs=order(h.cols,flipC(h));
+rs.forEach((r,i)=>{if(dr.includes(i))g+=dk;
+g+=`<div class=row><button class=rl data-a=row data-c=${c} data-r=${r} aria-label="Row ${r+1}">R${r+1}</button><div class="cells${isOff(h,r)?' off':''}">`;
+bs.forEach((b,j)=>{if(db.includes(j))g+='<i class=dkb></i>';g+=cellBtn(h,c,r,b)});
+if(db.includes(h.cols))g+='<i class=dkb></i>';g+='</div></div>'});
+if(dr.includes(h.rows))g+=dk;
+const across=h.rot?h.rows+dr.length*.6:h.cols+db.length*.6;
+return `<div class="ts${h.rot?' v':''}" style="--cols:${across}">${g}</div>`}
 // Number box with big minus and plus buttons, so nobody has to type with gloves on.
 const step=(l,f,v,max)=>`<div class=stp><label for=f_${f}>${l}</label><button class=b data-a=step data-f=${f} data-n=-1 aria-label="Fewer: ${l}">−</button><input id=f_${f} type=number inputmode=numeric min=1 max=${max} value=${v}><button class=b data-a=step data-f=${f} data-n=1 aria-label="More: ${l}">+</button></div>`;
 const visitFields=v=>`<label>Date<input type=date data-v=d id=v_d value="${esc(v.d)}"></label><label>Tech name<input data-v=tech id=v_tech value="${esc(v.tech)}" autocomplete=name></label><label>Customer<input data-v=cust id=v_cust value="${esc(v.cust)}"></label>`;
@@ -184,6 +191,8 @@ else if(a==='edit')S={t:'bh',id:h.id};
 else if(a==='bk')S={t:'bk'};
 else if(a==='setup')S=openSetup(h);
 else if(a==='mset'){S.d[d.f]=d.f==='rot'?+d.v:d.v;rSheet();return}
+else if(a==='mtab'){S.tab=d.v;rSheet();return}
+else if(a==='deck'){editDeck({...h,...S.d},d);rSheet();return}
 else if(a==='savemap'){change(h,[],'map setup',()=>Object.assign(h,S.d));V.turned=true;S=null}
 else if(a==='start')S={t:'start'};
 else if(a==='begin'){const g=i=>$('#v_'+i).value.trim(),v={id:uid(),d:g('d')||today(),tech:g('tech'),cust:g('cust')};if(v.d!==today())v.bk=1;
@@ -197,7 +206,7 @@ else if(a==='cp'){const x=$('#bk');x.select();try{document.execCommand('copy')}c
 else if(a==='imp'){try{D=Data.importText($('#bk').value);UN=[];V.id=null;S=null}catch(x){$('#msg').textContent=x.message;return}}
 else if(a==='savebh'){const n=i=>$('#f_'+i),cl=v=>Math.max(1,Math.min(30,parseInt(v)||1));
 const o={name:n('name').value.trim()||'Untitled baghouse',site:n('site').value.trim(),comps:Math.min(cl(n('comps').value),12),rows:cl(n('rows').value),cols:cl(n('cols').value),stag:n('stag').checked};
-if(S.id)change(h,[],'edited baghouse',()=>Object.assign(h,o));else{const x={id:uid(),org:'tl',rot:0,visits:[],pos:{},...o},i=n('inst').value,m=n('media').value.trim();
+if(S.id)change(h,[],'edited baghouse',()=>Object.assign(h,o));else{const x={id:uid(),org:'tl',rot:0,walk:[],visits:[],pos:{},...o},i=n('inst').value,m=n('media').value.trim();
 if(i||m)keys(x).forEach(k=>{x.pos[k]={st:0,inst:i,media:m,ev:[]}});D.bh.push(x);V.id=x.id;V.comp=0}S=null}
 else if(a==='delbh'){if(S.cd){D.bh=D.bh.filter(x=>x.id!==V.id);setWalk(h);V.id=null;S=null}else S.cd=1}
 save();render()});
