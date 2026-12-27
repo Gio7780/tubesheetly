@@ -7,7 +7,7 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;',
 let D={bh:[]},U={},V={id:null,comp:0,mode:'st'},S=null,fail=false;
 // Icons, so a status never depends on color alone: colors wash out in dust and headlamp light.
 const IC={0:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',1:'<path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z" fill="currentColor"/>',2:'<path d="M15 2L8 10l8 4-7 8"/>',3:'<path d="M6 3v18M12 3v18M18 3v18M4 8h16M4 16h16"/>',4:'<path d="M5 5l14 14M19 5L5 19"/>',
-add:'<path d="M12 4v16M4 12h16"/>',back:'<path d="M15 4l-8 8 8 8"/>'};
+add:'<path d="M12 4v16M4 12h16"/>',undo:'<path d="M9 5L4 10l5 5M4 10h10a6 6 0 0 1 0 12h-3"/>',back:'<path d="M15 4l-8 8 8 8"/>'};
 const ic=n=>`<svg class=ic viewBox="0 0 24 24" aria-hidden=true>${IC[n]}</svg>`;
 const save=()=>Data.save(D).then(ok=>{if(fail===ok){fail=!ok;rApp()}});
 const H=()=>D.bh.find(x=>x.id===V.id);
@@ -27,6 +27,17 @@ function setSt(h,ks,st){ks.forEach(k=>{const p=E(h,k);if(p.st!==st){p.st=st;p.ev
 function repl(h,ks,t){ks.forEach(k=>{const p=E(h,k);if(p.st===4)return;
 if(t==='cage'){if(p.st===3)p.st=0;p.ev.push({d:today(),t:'cage'})}
 else{p.inst=today();if(p.st===1||p.st===2)p.st=0;p.ev.push({d:today(),t:'bag'})}})}
+// Undo. Every change to positions goes through change(), which keeps a copy of what was there before.
+// The list lives in memory only: it covers slips, not old visits.
+let UN=[];
+function change(h,ks,label,fn){const was=ks.map(k=>[k,JSON.stringify(h.pos[k])]);fn();
+if(was.every(([k,j])=>JSON.stringify(h.pos[k])===j))return false;
+UN.push({id:h.id,was,label});if(UN.length>100)UN.shift();return true}
+const lastUndo=h=>UN.findLast(u=>u.id===h.id);
+function undo(h){const u=lastUndo(h);if(!u)return;UN.splice(UN.indexOf(u),1);
+u.was.forEach(([k,j])=>{if(j)h.pos[k]=JSON.parse(j);else delete h.pos[k]});V.comp=+u.was[0][0].split('.')[0]}
+const at=(h,ks)=>{const[,r,b]=ks[0].split('.').map(Number);return ks.length===1?`Row ${r+1} bag ${b+1}`:ks.length===h.cols?'Row '+(r+1):ks.length+' bags'};
+const undoBtn=h=>{const u=lastUndo(h);return `<button data-a=undo class="b big undo" ${u?'':'disabled'}>${ic('undo')}<span>Undo${u?`<small>${esc(u.label)}</small>`:''}</span></button>`};
 const comp=h=>V.comp<h.comps?V.comp:0;
 const warn=()=>fail?'<div class=warn role=alert>Not saving on this device. <button class=b data-a=bk>Back up now</button></div>':'';
 const modeSwitch=()=>`<div class=msw role=group aria-label="App mode">${[['field','Field'],['office','Office']].map(([k,l])=>`<button data-a=ui data-m=${k} aria-pressed=${U.ui===k}>${l}</button>`).join('')}</div>`;
@@ -91,15 +102,16 @@ else if(a==='tab')V.comp=+d.c;
 else if(a==='mode')V.mode=d.m;
 else if(a==='cell'){const[c,r,b]=d.k.split('.').map(Number);S={t:'pos',ks:[d.k],title:'Comp '+(c+1)+' · Row '+(r+1)+' · Bag '+(b+1)}}
 else if(a==='row')S={t:'pos',ks:Array.from({length:h.cols},(_,b)=>d.c+'.'+d.r+'.'+b),title:'Comp '+(+d.c+1)+' · Row '+(+d.r+1)+' (all '+h.cols+' bags)'};
-else if(a==='st'){setSt(h,S.ks,+d.n);S=null}
-else if(a==='rep'){repl(h,S.ks,d.t);S=null}
-else if(a==='repflag'){if(wc){const ks=keys(h);repl(h,ks.filter(k=>[1,2].includes(P(h,k).st)),'bag');repl(h,ks.filter(k=>P(h,k).st===3),'cage');V.conf=0}else V.conf=1}
+else if(a==='st'){change(h,S.ks,at(h,S.ks)+': '+SL[d.n],()=>setSt(h,S.ks,+d.n));S=null}
+else if(a==='rep'){change(h,S.ks,at(h,S.ks)+': new '+d.t,()=>repl(h,S.ks,d.t));S=null}
+else if(a==='undo')undo(h);
+else if(a==='repflag'){if(wc){const ks=keys(h).filter(k=>[1,2,3].includes(P(h,k).st));if(ks.length)change(h,ks,'Replaced '+ks.length+' flagged',()=>ks.forEach(k=>repl(h,[k],P(h,k).st===3?'cage':'bag')));V.conf=0}else V.conf=1}
 else if(a==='new')S={t:'bh'};
 else if(a==='edit')S={t:'bh',id:h.id};
 else if(a==='bk')S={t:'bk'};
 else if(a==='close')S=null;
 else if(a==='cp'){const x=$('#bk');x.select();try{document.execCommand('copy')}catch(_){}$('#msg').textContent='Copied, or selected for you to copy.';return}
-else if(a==='imp'){try{D=Data.importText($('#bk').value);V.id=null;S=null}catch(x){$('#msg').textContent=x.message;return}}
+else if(a==='imp'){try{D=Data.importText($('#bk').value);UN=[];V.id=null;S=null}catch(x){$('#msg').textContent=x.message;return}}
 else if(a==='savebh'){const n=i=>$('#f_'+i),cl=v=>Math.max(1,Math.min(30,parseInt(v)||1));
 const o={name:n('name').value.trim()||'Untitled baghouse',site:n('site').value.trim(),comps:Math.min(cl(n('comps').value),12),rows:cl(n('rows').value),cols:cl(n('cols').value),stag:n('stag').checked};
 if(S.id)Object.assign(h,o);else{const x={id:uid(),pos:{},...o},i=n('inst').value,m=n('media').value.trim();
@@ -107,7 +119,7 @@ if(i||m)keys(x).forEach(k=>{x.pos[k]={st:0,inst:i,media:m,ev:[]}});D.bh.push(x);
 else if(a==='delbh'){if(S.cd){D.bh=D.bh.filter(x=>x.id!==V.id);V.id=null;S=null}else S.cd=1}
 save();render()});
 document.addEventListener('change',e=>{const f=e.target.dataset.f;if(!f||!S||S.t!=='pos')return;const h=H(),v=e.target.value;
-S.ks.forEach(k=>{if(S.ks.length>1&&!v)return;E(h,k)[f]=v});save();rApp()});
+change(h,S.ks,at(h,S.ks)+': '+{inst:'install date',media:'media',note:'note'}[f],()=>S.ks.forEach(k=>{if(S.ks.length>1&&!v)return;E(h,k)[f]=v}));save();rApp()});
 ['input','change'].forEach(t=>document.addEventListener(t,e=>{if(/^f_(rows|cols|stag)$/.test(e.target.id))pv()}));
 Promise.all([Data.load(),Data.loadPrefs()]).then(([s,u])=>{D=s;U=u;
 // First run: touch devices start in field mode, a PC with a mouse starts in office mode.

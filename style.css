@@ -51,6 +51,10 @@ h1{font-size:20px;line-height:1.2;margin:0}
 .st.s0{--c:var(--s0)}.st.s1{--c:var(--s1)}.st.s2{--c:var(--s2)}.st.s3{--c:var(--s3)}.st.s4{--c:var(--s4)}
 .st.cur{border-color:var(--c);box-shadow:inset 0 0 0 2px var(--c)}
 
+/* Undo names the change it will take back, so a slip is easy to spot. */
+.b:disabled{opacity:.45;cursor:default}
+.undo span{min-width:0;text-align:left;line-height:1.15}.undo small{display:block;max-width:190px;overflow:hidden;text-overflow:ellipsis;font-size:13px;font-weight:500;color:var(--mu)}
+
 /* Sheets and forms */
 #sheet{display:none}#sheet.on{display:flex;position:fixed;inset:0;background:rgba(0,0,0,.6);align-items:flex-end;z-index:20}
 .sh{background:var(--cd);width:100%;max-height:92%;overflow:auto;padding:14px 14px calc(14px + env(safe-area-inset-bottom,0px));border-radius:16px 16px 0 0;max-width:640px;margin:0 auto}
@@ -85,6 +89,12 @@ h1{font-size:26px;margin:8px 0 4px}
 .ft{font-size:22px}
 .fsts{gap:10px;margin:14px 0 22px}.fsts .b{min-height:76px;font-size:20px;gap:12px;padding:0 14px}.fsts .s0{grid-column:1/-1}
 .two{gap:10px}.three{grid-template-columns:1fr}
+/* The bottom bar holds what gets used most, in reach of a thumb. */
+.bar{position:sticky;bottom:0;z-index:5;display:flex;gap:10px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:var(--cd);border-top:1px solid var(--bd)}
+.bar .b{flex:1;min-width:0}
+.undo{justify-content:flex-start}.undo small{font-size:15px;max-width:none}
+#app{min-height:100dvh;display:flex;flex-direction:column}
+.fmain{flex:1;width:100%;min-width:0}
 label{font-size:17px}input,textarea{font-size:20px;min-height:60px}
 .stp{grid-template-columns:72px 1fr 72px}.stp .b{font-size:30px}
 .ck{min-height:60px}.ck input{width:32px;height:32px}

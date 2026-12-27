@@ -11,7 +11,8 @@ function fieldDetail(h){
   const c=comp(h);
   return `<header><button data-a=home class="b sq" aria-label="Back to baghouses">${ic('back')}</button><b class=t>${esc(h.name)}</b></header>${warn()}
 ${compTabs(h,c)}
-<main class=fmain><div class=grid data-keep=map>${grid(h,c)}</div></main>`}
+<main class=fmain><div class=grid data-keep=map>${grid(h,c)}</div></main>
+<footer class=bar>${undoBtn(h)}</footer>`}
 
 // Sheet for one bag, or one whole row. Same actions as office, without dates, media, notes or history.
 function fieldPos(){

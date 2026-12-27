@@ -4,7 +4,7 @@ function officeList(){return `<header><b class=brand>Tubesheetly</b><span class=
 '<p class="mu nt">Everything is saved on this device only. Use Backup to copy it somewhere safe.</p></main>'}
 function officeDetail(h){const s=stats(h),c=comp(h);
 const leg=V.mode==='age'?'<span><i style="background:hsl(130,60%,38%)"></i>New</span><span><i style="background:hsl(0,60%,38%)"></i>36+ months</span><span><i style="background:var(--bd)"></i>No install date</span><span>Ring = fault status</span>':SL.map((l,i)=>`<span><i style="background:var(--s${i})"></i>${l}</span>`).join('');
-return `<header><button data-a=home class=b aria-label=Back>${ic('back')}</button><b class=t>${esc(h.name)}</b><span class=sp></span>${modeSwitch()}<button data-a=edit class=b>Edit</button></header>${warn()}<main>
+return `<header><button data-a=home class=b aria-label=Back>${ic('back')}</button><b class=t>${esc(h.name)}</b><span class=sp></span>${modeSwitch()}${undoBtn(h)}<button data-a=edit class=b>Edit</button></header>${warn()}<main>
 <div class=chips><span>${s.n} bags</span><span>${s.f} faults (${(100*s.f/s.n).toFixed(1)}%)</span><span>Avg age ${av(s)}</span></div>
 ${compTabs(h,c)}
 <div class=seg><button class="b${V.mode==='st'?' on':''}" data-a=mode data-m=st>Fault status</button><button class="b${V.mode==='age'?' on':''}" data-a=mode data-m=age>Bag age</button></div>
