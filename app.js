@@ -17,12 +17,15 @@ function demo(){const h={id:uid(),name:'Demo baghouse (sample data)',site:'Sampl
 const F={'0.0.1':1,'0.0.2':2,'0.0.3':2,'0.0.4':1,'0.0.6':1,'0.0.8':2,'0.3.9':1,'1.4.6':3,'1.5.9':4};
 keys(h).forEach(k=>{const[c,r,b]=k.split('.').map(Number),m=(r===0?30:6)+((c*7+r*3+b*5)%14),st=F[k]||0;
 h.pos[k]={st,inst:new Date(Date.now()-m*MO).toISOString().slice(0,10),media:'PTFE felt 16 oz',ev:st?[{d:today(),t:'status',st}]:[]}});return h}
-function stats(h){const s={n:0,f:0,bags:0,cages:0,plugs:0,r1:0,age:0,an:0};
-for(const k of keys(h)){const p=P(h,k);s.n++;if(p.st>0&&p.st<4){s.f++;if(k.split('.')[1]==='0')s.r1++}
-if(p.st===1||p.st===2)s.bags++;if(p.st===3)s.cages++;if(p.st===4)s.plugs++;
-if(p.inst&&p.st!==4){s.age+=(Date.now()-new Date(p.inst))/MO;s.an++}}
-s.avg=s.an?s.age/s.an:null;return s}
-const av=s=>s.avg==null?'n/a':s.avg.toFixed(0)+' mo';
+// Age bands in months for the map, the chart and the legend.
+const BANDS=[[12,'Under 1 year'],[24,'1 to 2 years'],[36,'2 to 3 years'],[Infinity,'Over 3 years']];
+const months=p=>p.inst?Math.max(0,(Date.now()-new Date(p.inst))/MO):null,band=m=>BANDS.findIndex(b=>m<b[0]);
+// n: bags, f: open faults (leak, torn, cage), type: count per status, row: faults per row, ages: bags per band plus no date.
+function stats(h){const s={n:0,f:0,type:[0,0,0,0,0],row:Array(h.rows).fill(0),ages:[0,0,0,0,0],flag:[],age:0,an:0,old:null};
+for(const k of keys(h)){const p=P(h,k),m=months(p);s.n++;s.type[p.st]++;if(p.st)s.flag.push(k);if(p.st>0&&p.st<4){s.f++;s.row[+k.split('.')[1]]++}
+if(p.st!==4){if(m==null)s.ages[4]++;else{s.age+=m;s.an++;s.ages[band(m)]++;if(s.old==null||m>s.old)s.old=m}}}
+s.bags=s.type[1]+s.type[2];s.cages=s.type[3];s.plugs=s.type[4];s.r1=s.row[0];s.avg=s.an?s.age/s.an:null;return s}
+const mo=m=>m==null?'No dates':m.toFixed(0)+' mo';
 // Visits. The open visit is the one without an end date, and every change made while it is open belongs to it.
 // A visit entered later from paper notes (bk) puts its own date on the changes. Otherwise a change is dated today.
 const visit=h=>h.visits.find(v=>!v.end),day=h=>{const v=visit(h);return v&&v.bk?v.d:today()};
@@ -64,13 +67,12 @@ const modeSwitch=()=>`<div class=msw role=group aria-label="App mode">${[['field
 const compTabs=(h,c)=>h.comps<2?'':`<div class="seg comps" data-keep=comps>${Array.from({length:h.comps},(_,i)=>`<button class="b${i===c?' on':''}" aria-pressed=${i===c} data-a=tab data-c=${i}>Comp ${i+1}</button>`).join('')}</div>`;
 // Tubesheet positions. cellCls, cellSty and cellIn are separate so one bag can be redrawn in place.
 const newToday=p=>{const e=p.ev[p.ev.length-1];return !p.st&&e&&e.t==='bag'&&e.d===day(H())};
-const cellCls=p=>'cell '+(V.mode==='age'&&U.ui==='office'?'age':'s'+p.st+(newToday(p)?' new':''));
-const cellSty=p=>{if(V.mode!=='age'||U.ui!=='office')return '';
-if(!p.inst)return 'background:var(--bd);border-color:var(--s'+p.st+')';
-const m=(Date.now()-new Date(p.inst))/MO;return 'color:#fff;background:hsl('+(130-130*Math.min(m/36,1))+',60%,38%);border-color:var(--s'+p.st+')'};
+const ageView=()=>V.mode==='age'&&U.ui==='office';
+const cellCls=p=>'cell '+(ageView()?'age a'+(p.inst?band(months(p)):'n'):'s'+p.st+(newToday(p)?' new':''));
+const cellSty=p=>ageView()&&p.st?'border-color:var(--s'+p.st+')':'';
 const cellIn=(p,b)=>`<b>${b+1}</b>${p.st?ic(p.st):newToday(p)?ic('add'):''}`;
 const cellLbl=(p,r,b)=>`Row ${r+1}, bag ${b+1}: ${SL[p.st]}${newToday(p)?', new bag today':''}`;
-const cellBtn=(h,c,r,b)=>{const k=c+'.'+r+'.'+b,p=P(h,k);return `<button class="${cellCls(p)}" style="${cellSty(p)}" data-a=cell data-k=${k} aria-label="${cellLbl(p,r,b)}">${cellIn(p,b)}</button>`};
+const cellBtn=(h,c,r,b)=>{const k=c+'.'+r+'.'+b,p=P(h,k);return `<button class="${cellCls(p)}" style="${cellSty(p)}" data-a=cell data-k=${k} aria-label="${cellLbl(p,r,b)}"${U.ui==='office'?` data-tip="${SL[p.st]}|Row ${r+1}, bag ${b+1}${p.inst?', '+mo(months(p))+' old':', no install date'}"`:''}>${cellIn(p,b)}</button>`};
 // Orientation only changes the order things are drawn in. Saved keys stay comp.row.bag, whatever the view.
 const flipR=h=>h.org[0]==='b',flipC=h=>h.org[1]==='r';
 const order=(n,flip)=>Array.from({length:n},(_,i)=>flip?n-1-i:i);
@@ -100,7 +102,7 @@ if(S.t==='pos'){const ks=S.ks,one=ks.length===1,p=P(h,ks[0]);
 const hist=one?'<b>History</b>'+(p.ev.slice(-8).reverse().map(e=>`<div class=mu>${e.d} · ${e.t==='status'?SL[e.st]:e.t==='bag'?'Bag replaced':'Cage replaced'}${who(h,e)}</div>`).join('')||'<div class=mu>No events yet</div>'):'';
 return `<div class=sh><div class=hd><b>${esc(S.title)}</b><button data-a=close class=b>Close</button></div>
 <div class=sts>${SL.map((l,i)=>`<button data-a=st data-n=${i} class="b st s${i}${one&&p.st===i?' cur':''}">${ic(i)}${l}</button>`).join('')}</div>
-<div class=two><button class=b data-a=rep data-t=bag>Bag replaced today</button><button class=b data-a=rep data-t=cage>Cage replaced today</button></div>
+<div class=two><button class=b data-a=rep data-t=bag>Bag replaced${day(h)===today()?' today':''}</button><button class=b data-a=rep data-t=cage>Cage replaced${day(h)===today()?' today':''}</button></div>
 <label>Installed<input type=date data-f=inst value="${one?esc(p.inst):''}"></label>
 <label>Media and part number<input data-f=media value="${one?esc(p.media):''}" placeholder="e.g. PTFE felt 16 oz"></label>
 ${one?`<label>Note<textarea data-f=note rows=2>${esc(p.note)}</textarea></label>${hist}`:''}</div>`}
@@ -195,6 +197,14 @@ change(h,[],'edited visit',()=>{x[f]=val});save();rApp()});
 document.addEventListener('change',e=>{const f=e.target.dataset.f;if(!f||!S||S.t!=='pos')return;const h=H(),v=e.target.value;
 change(h,S.ks,at(h,S.ks)+': '+{inst:'install date',media:'media',note:'note'}[f],()=>S.ks.forEach(k=>{if(S.ks.length>1&&!v)return;E(h,k)[f]=v}));save();rApp()});
 ['input','change'].forEach(t=>document.addEventListener(t,e=>{if(/^f_(rows|cols|stag)$/.test(e.target.id))pv()}));
+// One tooltip for every mark that has data-tip="value|label". Works on hover and on keyboard focus.
+const tip=document.body.appendChild(Object.assign(document.createElement('div'),{id:'tip',hidden:true}));
+function showTip(e){const t=e.target.closest&&e.target.closest('[data-tip]');tip.hidden=!t;if(!t)return;
+const[v,l]=t.dataset.tip.split('|'),b=document.createElement('b');b.textContent=v;tip.replaceChildren(b,l);
+const r=t.getBoundingClientRect(),w=tip.offsetWidth,y=r.top-tip.offsetHeight-8;
+tip.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px';tip.style.top=(y<8?r.bottom+8:y)+'px'}
+['pointerover','focusin'].forEach(t=>document.addEventListener(t,showTip));
+['scroll','click'].forEach(t=>document.addEventListener(t,()=>{tip.hidden=true},true));
 addEventListener('resize',()=>{if(V.row!=null&&!S)rApp()});
 Promise.all([Data.load(),Data.loadPrefs()]).then(([s,u])=>{D=s;U=u;
 // First run: touch devices start in field mode, a PC with a mouse starts in office mode.

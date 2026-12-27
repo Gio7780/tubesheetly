@@ -1,11 +1,12 @@
 /* Tubesheetly. Shared rules first, then field mode, then office mode.
    Field mode is always dark: OK bags stay dim and only the faults light up.
    Office mode follows the light or dark setting of the computer. */
-:root{--bg:#eceff0;--cd:#fff;--tx:#12171a;--mu:#4f5b60;--bd:#c8d0d3;--ac:#0f766e;--on:#fff;--rg:#a9b4b8;--wn:#b42318;
---s0:#2f9e5b;--s1:#bccd00;--s2:#d42a38;--s3:#f08c00;--s4:#3b82e6;--ink:#0a0c0d;
+:root{color-scheme:light dark;--bg:#eceff0;--cd:#fff;--tx:#12171a;--mu:#4f5b60;--bd:#c8d0d3;--ac:#0f766e;--on:#fff;--rg:#a9b4b8;--wn:#b42318;
+--s0:#2f9e5b;--s1:#bccd00;--s2:#d42a38;--s3:#f08c00;--s4:#3b82e6;--ink:#0a0c0d;--a0:#6fbdb2;--a1:#3f978c;--a2:#1b7268;--a3:#0a4a43;--ai:#fff;
 --cell:38px;--gap:5px;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:dark){:root:not([data-ui=field]){--bg:#0e1112;--cd:#171c1e;--tx:#eef2f1;--mu:#9caaae;--bd:#2f383c;--ac:#5eead4;--on:#04211c;--rg:#566268;--wn:#ff8a80;
---s0:#3ddc84;--s1:#d8f43c;--s2:#ff5a52;--s3:#ffa726;--s4:#5aa9ff}}
+--s0:#3ddc84;--s1:#d8f43c;--s2:#ff5a52;--s3:#ffa726;--s4:#5aa9ff;--a0:#2b6e66;--a1:#38968b;--a2:#4fc4b6;--a3:#a4f7ea;--ai:#0a0c0d}
+.cell.a0{color:#fff!important}}
 :root[data-ui=field]{color-scheme:dark;--bg:#0a0c0d;--cd:#171b1d;--tx:#f6f8f4;--mu:#adb8bb;--bd:#3a4449;--ac:#5eead4;--on:#04211c;--rg:#59656b;--wn:#ff8a80;
 --s0:#3ddc84;--s1:#d8f43c;--s2:#ff5a52;--s3:#ffa726;--s4:#5aa9ff;--gap:8px}
 html{scroll-padding-top:env(safe-area-inset-top,0px);background:var(--bg);-webkit-text-size-adjust:100%}
@@ -134,13 +135,37 @@ label{font-size:17px}input,textarea{font-size:20px;min-height:60px}
 /* Office mode */
 h2{font-size:16px;margin:0 0 8px}
 .tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
-th,td{text-align:left;padding:8px 14px 8px 0;border-bottom:1px solid var(--bd);vertical-align:top}th{color:var(--mu);font-weight:600;white-space:nowrap}
-tbody tr:last-child td{border-bottom:0}.num{text-align:right}
+th,td{text-align:left;padding:8px 14px 8px 0;border-bottom:1px solid var(--bd);vertical-align:middle}th{color:var(--mu);font-weight:600;white-space:nowrap}
+tbody tr:last-child td{border-bottom:0}.num{text-align:right}td.num,th.num{text-align:right}
 .lnk{border:0;background:none;padding:0;min-height:28px;color:var(--ac);font-weight:650;text-decoration:underline;text-underline-offset:3px;white-space:nowrap;text-align:left}
-.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.chips span{background:var(--cd);border:1px solid var(--bd);border-radius:20px;padding:3px 10px;font-size:14px}
-.leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--mu);margin-bottom:10px}.leg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
-.bom{display:flex;gap:8px;text-align:center}.bom div{flex:1}.bom b{display:block;font-size:26px}
-.hint{padding:10px 12px;background:var(--cd);border:1px solid var(--s3);border-radius:10px;margin:10px 0;font-size:15px}
-@media(max-width:560px){:root[data-ui=office] header{flex-wrap:wrap}}
+.leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--mu)}.leg i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}.leg .ok{border:2px solid var(--rg)}
+.a0{background:var(--a0)}.a1{background:var(--a1)}.a2{background:var(--a2)}.a3{background:var(--a3)}.an{background:var(--bd)}
+.cell.age{border-color:transparent;color:var(--ink)}.cell.a2,.cell.a3{color:var(--ai)}.cell.an{color:var(--tx)}
+.wide-main{max-width:1360px;width:100%;padding:16px}
+.ttl{min-width:0;line-height:1.25}.ttl b,.ttl span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+:root[data-ui=office] header .undo{min-height:44px}
+:root[data-ui=office] .rl{background:var(--cd);box-shadow:none}
+:root[data-ui=office] .grid{container-type:inline-size}
+:root[data-ui=office] .ts{--cell:clamp(34px,calc((100cqw - 48px)/(var(--cols) + .5) - 5px),52px)}
+.kpis{display:flex;flex-wrap:wrap;gap:16px 0;margin:4px 0 20px}.kpis div{flex:1 1 150px;padding:0 18px;border-left:1px solid var(--bd)}.kpis div:first-child{border:0;padding-left:2px}
+.kpis dt{color:var(--mu);font-size:14px}.kpis dd{margin:0}.kpis dd:nth-of-type(1){font-size:28px;font-weight:700;line-height:1.25}
+.split,.pair{display:grid;gap:0 12px;align-items:start}
+.card{padding:16px;margin-bottom:12px}
+.mh{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px}.mh h2{margin:0 auto 0 0}
+.bom{display:flex;gap:8px;margin-bottom:12px}.bom div{flex:1}.bom b{display:block;font-size:28px;line-height:1.25}
+.hint{padding:10px 12px;border:1px solid var(--s3);border-radius:10px;margin:0 0 12px;font-size:15px}
+span.st{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.hb{padding:5px 0}.hb .st{font-size:14px}.tr{display:flex;align-items:center;gap:8px;height:20px;margin-top:2px;border-left:1px solid var(--rg)}.tr i{height:14px;border-radius:0 4px 4px 0}
+.cols{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:2px}
+.col{text-align:center;font-size:13px;color:var(--mu);font-variant-numeric:tabular-nums}.pl{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:150px;border-bottom:1px solid var(--rg);margin-bottom:4px}
+.pl i{width:100%;max-width:24px;border-radius:4px 4px 0 0;background:var(--ac)}.pl b{color:var(--tx)}
+.hb:hover i,.col:hover i{filter:brightness(1.15)}
+.col span{white-space:nowrap}
+details{margin-top:10px;font-size:14px}summary{color:var(--mu);cursor:pointer;min-height:28px}
+.tall{max-height:420px;overflow:auto}.tall th{position:sticky;top:0;background:var(--cd)}
+#tip{position:fixed;z-index:30;pointer-events:none;padding:7px 10px;border-radius:8px;background:var(--tx);color:var(--bg);font-size:13px;box-shadow:0 4px 14px rgba(0,0,0,.25)}#tip b{display:block;font-size:15px}
+@media(min-width:900px){.pair{grid-template-columns:1fr 1fr}.split{grid-template-columns:minmax(0,1fr) 320px}
+:root[data-ui=office] #sheet.on{align-items:center}:root[data-ui=office] .sh{border-radius:16px}}
+@media(max-width:560px){:root[data-ui=office] header{flex-wrap:wrap;position:static}}
 @media(prefers-reduced-motion:no-preference){#sheet.on .sh{animation:up .16s ease-out}@keyframes up{from{transform:translateY(24px)}}
 .hit{animation:hit .22s ease-out}@keyframes hit{from{transform:scale(1.22)}}}
