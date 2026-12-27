@@ -15,12 +15,14 @@ d=>{d.bh.forEach(h=>{h.walk=[]});d.v=5;return d},
 // 6: inlet is the end where dirty gas comes in: r1, rn, b1 or bn (first or last row, first or last bag). Empty means not known.
 d=>{d.bh.forEach(h=>{h.inlet=''});d.v=6;return d}];
 const empty=()=>({v:MIG.length,bh:[]});
+const BAD='This is not a Tubesheetly backup.';
 const migrate=d=>{
-  if(!d||!Array.isArray(d.bh))throw new Error('That text is not a valid backup.');
+  if(!d||!Array.isArray(d.bh))throw new Error(BAD);
   d.v=d.v||0;
   if(d.v>MIG.length)throw new Error('This backup is from a newer version of the app. Update the app first.');
   while(d.v<MIG.length)d=MIG[d.v](d);
   return d};
+const read=t=>{let d;try{d=JSON.parse(t)}catch(e){throw new Error(BAD)}return migrate(d)};
 return{
   async load(){let t=null;try{t=localStorage.getItem(KEY)}catch(e){}
     try{return t?migrate(JSON.parse(t)):empty()}
@@ -30,8 +32,9 @@ return{
   async loadPrefs(){try{return JSON.parse(localStorage.getItem(PREFS))||{}}catch(e){return{}}},
   async savePrefs(p){try{localStorage.setItem(PREFS,JSON.stringify(p));return true}catch(e){return false}},
   exportText:d=>JSON.stringify(d),
-  importText(t){let d;try{d=JSON.parse(t)}catch(e){throw new Error('That text is not a valid backup.')}
-    d=migrate(d);
+  // Reads a backup without changing anything, so the app can show what is in it first.
+  checkText:read,
+  importText(t){const d=read(t);
     try{const p=localStorage.getItem(KEY);if(p)localStorage.setItem(KEY+'.prev',p)}catch(e){}
     return d}
 }})();

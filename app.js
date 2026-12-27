@@ -103,6 +103,32 @@ function finSheet(h){const s=visitSum(h,visit(h));
 return `<div class=sh><div class=hd><b class=ft>Finish inspection?</b><button data-a=close class="b sq" aria-label=Close>${ic(4)}</button></div>
 <p class=sum>${s.found?`Found: <b>${s.found}</b>.`:'No faults marked in this inspection.'}${s.done?`<br>Done: <b>${s.done}</b>.`:''}</p>
 <div class=stack><button class="b p big wide" data-a=finish>Finish inspection</button><button class="b big wide" data-a=close>Keep going</button></div></div>`}
+// Files. Everything is made on the device, so this works with no signal.
+const mkFile=(name,text,type)=>new File([text],name,{type});
+const canShare=f=>!!(navigator.canShare&&navigator.canShare({files:[f]}));
+function download(f){const l=document.createElement('a');l.href=URL.createObjectURL(f);l.download=f.name;l.click();setTimeout(()=>URL.revokeObjectURL(l.href),6e4)}
+const share=f=>navigator.share({files:[f],title:f.name});
+const plural=(n,w)=>n+' '+w+(n===1?'':'s');
+// Phones refuse to share a .json file, so the shared copy is the same text named .txt. Restore reads both.
+const bkFile=x=>mkFile('tubesheetly-backup-'+today()+'.'+x,Data.exportText(D),x==='txt'?'text/plain':'application/json');
+const lastBk=()=>U.bk?'Last backup file: '+nice(U.bk)+'.':'No backup file made on this device yet.';
+const inBk=d=>plural(d.bh.length,'baghouse')+' and '+plural(d.bh.reduce((n,h)=>n+h.visits.length,0),'visit');
+function bkSheet(){
+if(S.imp){const n=S.imp.d.bh.map(h=>esc(h.name));
+return `<div class=sh><div class=hd><b>Restore this backup?</b></div>
+<p>The backup has ${inBk(S.imp.d)}${n.length?': '+n.slice(0,5).join(', ')+(n.length>5?` and ${n.length-5} more`:''):''}.</p>
+<p><b>It replaces everything on this device</b>, which now has ${inBk(D)}. This can not be undone.</p>
+<div class=stack><button class="b d big wide" data-a=impok>Replace everything</button><button class="b big wide" data-a=impno>Cancel</button></div></div>`}
+return `<div class=sh><div class=hd><b>Backup and restore</b><button data-a=close class=b>Close</button></div>
+<p>A backup file holds every baghouse, bag and visit on this device. Keep a copy somewhere else, in case the device is lost or broken.</p>
+<div class=stack><button class="b p big wide" data-a=bkdl>Save backup file</button>${canShare(bkFile('txt'))?'<button class="b big wide" data-a=bkshare>Send backup file</button>':''}</div>
+<p class=mu>${lastBk()}</p>
+<h2>Restore</h2><label class="b big wide fl">Open a backup file<input type=file id=bkf></label>
+<div class=msg id=msg role=alert>${esc(S.msg)}</div>
+<details><summary>Copy and paste instead</summary><p class=mu>Copy this text to keep it. To restore, paste a backup over it.</p>
+<textarea id=bk rows=6>${esc(Data.exportText(D))}</textarea><div class=two><button class=b data-a=cp>Copy all</button><button class=b data-a=imp>Restore from text</button></div></details></div>`}
+// Look inside a backup first. Nothing changes until the user confirms.
+function checkBk(t){try{S={t:'bk',imp:{t,d:Data.checkText(t)}};rSheet()}catch(x){$('#msg').textContent=x.message}}
 function sheet(){const h=H();if(S.t==='start')return startSheet(h);if(S.t==='fin')return finSheet(h);if(S.t==='visit')return visitSheet(h);if(S.t==='map')return mapSheet(h);
 if(S.t==='pos'&&U.ui==='field')return fieldPos();
 if(S.t==='pos'){const ks=S.ks,one=ks.length===1,p=P(h,ks[0]);
@@ -121,9 +147,7 @@ return `<div class=sh><div class=hd><b>${S.id?'Edit baghouse':'New baghouse'}</b
 <div id=pv style="margin:6px 0 8px"></div>
 ${S.id||U.ui==='field'?'':'<label>Install date for all bags (optional)<input id=f_inst type=date></label><label>Media and part number (optional)<input id=f_media></label>'}
 <button class="b p" style="width:100%;margin-bottom:8px" data-a=savebh>Save baghouse</button>${S.id&&U.ui!=='field'?`<button class="b d" style="width:100%" data-a=delbh>${S.cd?'Tap again to delete for good':'Delete baghouse'}</button>`:''}</div>`}
-return `<div class=sh><div class=hd><b>Backup and restore</b><button data-a=close class=b>Close</button></div>
-<p class=mu>Copy this text and keep it safe. To restore, paste a backup over it and tap Import. Import replaces everything on this device.</p>
-<textarea id=bk rows=8>${esc(Data.exportText(D))}</textarea><div class=two style="margin-top:8px"><button class=b data-a=cp>Copy all</button><button class="b p" data-a=imp>Import</button></div><div class=mu id=msg></div></div>`}
+return bkSheet()}
 function pv(){const el=$('#pv');if(!el)return;const n=i=>$('#f_'+i),cl=v=>Math.max(1,Math.min(30,parseInt(v)||1));
 const rows=cl(n('rows').value),cols=cl(n('cols').value),st=n('stag').checked;let g='';
 for(let r=0;r<rows;r++)g+=`<div style="display:flex;gap:2px;width:max-content;margin-bottom:2px${st&&r%2?';margin-left:5px':''}">`+'<i style="display:block;width:8px;height:8px;border-radius:50%;background:var(--ac);flex:none"></i>'.repeat(cols)+'</div>';
@@ -203,7 +227,10 @@ else if(a==='visit')S={t:'visit',id:d.id};
 else if(a==='delvisit'){if(!S.cd)S.cd=1;else{const id=S.id;change(h,Object.keys(h.pos).filter(k=>h.pos[k].ev.some(e=>e.vi===id)),'deleted visit',()=>{h.visits=h.visits.filter(v=>v.id!==id);for(const k in h.pos)h.pos[k].ev.forEach(e=>{if(e.vi===id)delete e.vi})});S=null}}
 else if(a==='close')S=null;
 else if(a==='cp'){const x=$('#bk');x.select();try{document.execCommand('copy')}catch(_){}$('#msg').textContent='Copied, or selected for you to copy.';return}
-else if(a==='imp'){try{D=Data.importText($('#bk').value);UN=[];V.id=null;S=null}catch(x){$('#msg').textContent=x.message;return}}
+else if(a==='bkdl'||a==='bkshare'){const done=()=>{U.bk=today();Data.savePrefs(U);render()};if(a==='bkdl'){download(bkFile('json'));done()}else share(bkFile('txt')).then(done,()=>{});return}
+else if(a==='imp'){checkBk($('#bk').value);return}
+else if(a==='impok'){D=Data.importText(S.imp.t);UN=[];V.id=null;S=null}
+else if(a==='impno')S={t:'bk'};
 else if(a==='savebh'){const n=i=>$('#f_'+i),cl=v=>Math.max(1,Math.min(30,parseInt(v)||1));
 const o={name:n('name').value.trim()||'Untitled baghouse',site:n('site').value.trim(),comps:Math.min(cl(n('comps').value),12),rows:cl(n('rows').value),cols:cl(n('cols').value),stag:n('stag').checked};
 if(S.id)change(h,[],'edited baghouse',()=>Object.assign(h,o));else{const x={id:uid(),org:'tl',rot:0,walk:[],inlet:'',visits:[],pos:{},...o},i=n('inst').value,m=n('media').value.trim();
@@ -215,6 +242,7 @@ if(f==='d'&&!val){e.target.value=x.d;return}
 change(h,[],'edited visit',()=>{x[f]=val});save();rApp()});
 document.addEventListener('change',e=>{const f=e.target.dataset.f;if(!f||!S||S.t!=='pos')return;const h=H(),v=e.target.value;
 change(h,S.ks,at(h,S.ks)+': '+{inst:'install date',media:'media',note:'note'}[f],()=>S.ks.forEach(k=>{if(S.ks.length>1&&!v)return;E(h,k)[f]=v}));save();rApp()});
+document.addEventListener('change',e=>{if(e.target.id!=='bkf'||!e.target.files[0])return;e.target.files[0].text().then(checkBk);e.target.value=''});
 ['input','change'].forEach(t=>document.addEventListener(t,e=>{if(/^f_(rows|cols|stag)$/.test(e.target.id))pv()}));
 // One tooltip for every mark that has data-tip="value|label". Works on hover and on keyboard focus.
 const tip=document.body.appendChild(Object.assign(document.createElement('div'),{id:'tip',hidden:true}));

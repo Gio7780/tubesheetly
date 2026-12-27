@@ -20,6 +20,7 @@ The storage key `bhm.v1` must never change. Renaming it would hide users' saved 
 - Users: techs with gloves, in dusty light, in baghouse darkness, and offline.
 - Mood: [TO FILL]
 - Rules: big tap targets, high contrast.
+- Phone and tablet come first, in office mode too. A desktop screen is a bonus. Check every screen at 360, 390 and 768 wide.
 
 ## Two modes
 - Field: for the tech inside the baghouse. Dark by default, one job per screen, no stats and no history. Nothing that gets tapped is under 56px. If a feature needs reading or typing, it belongs in office mode.
@@ -35,7 +36,7 @@ The storage key `bhm.v1` must never change. Renaming it would hide users' saved 
 ## Files
 - index.html: shell and PWA tags
 - style.css: styles (colors via CSS variables; field rules start with `[data-ui=field]`; no CSS nesting, older tablets ignore it)
-- data.js: THE ONLY storage code. API: `Data.load()`, `Data.save(state)` (both async), `Data.exportText(state)`, `Data.importText(text)`, plus `Data.loadPrefs()` and `Data.savePrefs(prefs)` for device preferences
+- data.js: THE ONLY storage code. API: `Data.load()`, `Data.save(state)` (both async), `Data.exportText(state)`, `Data.checkText(text)` (reads a backup without saving anything), `Data.importText(text)`, plus `Data.loadPrefs()` and `Data.savePrefs(prefs)` for device preferences
 - app.js: state, actions and pieces both modes share. Must never touch localStorage directly.
 - field.js: field mode screens
 - office.js: office mode screens
@@ -69,6 +70,9 @@ The storage key `bhm.v1` must never change. Renaming it would hide users' saved 
 
 ## Deploy (free)
 GitHub repo, then Settings > Pages > deploy from main branch, root folder. HTTPS is required for offline mode, and Pages provides it. Bump `CACHE` in sw.js on each deploy. Android: browser menu > Install. iPhone/iPad: Share > Add to Home Screen.
+
+## Backup files
+Backup saves a .json file, or shares the same text as .txt, because phones refuse to share .json. Restore reads both, shows what is inside, and asks before it replaces anything.
 
 ## Working with AI chat
 One small feature per chat. Ask for complete files, not patches. Commit to git after each working change. Test export/import every time.

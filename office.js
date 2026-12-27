@@ -11,7 +11,7 @@ function officeList(){
 <main class=wide-main>${rows?`${kpis([['Baghouses',D.bh.length],['Bags tracked',sum('n').toLocaleString()],['Open faults',sum('f'),pct(sum('f'),sum('n'))+' of all bags'],['Bags to replace',sum('bags')],['Cages to replace',sum('cages')]])}
 <section class=card><h2>Baghouses, worst fault rate first</h2><div class=tw data-keep=list><table><thead><tr><th>Baghouse<th class=num>Bags<th class=num>Open faults<th class=num>Fault rate<th class=num>Bags needed<th class=num>Cages needed<th class=num>Average age<th>Last visit</thead><tbody>${rows}</tbody></table></div></section>`
 :'<p class=nt>No baghouses yet. Tap New baghouse to add one.</p>'}
-<p class="mu nt">Everything is saved on this device only. Use Backup to copy it somewhere safe.</p></main>`}
+<p class="mu nt">Everything is saved on this device only. ${lastBk()}</p></main>`}
 
 // Charts are plain HTML bars. Every number is also on the chart itself or in the table under it.
 const typeBars=s=>{const max=Math.max(1,...s.type.slice(1));
