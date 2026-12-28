@@ -225,8 +225,9 @@ details{margin-top:10px;font-size:14px}summary{color:var(--mu);cursor:pointer;mi
 
 /* No room for the logo and the name on a narrow phone. The name stays there for screen readers. */
 @media(max-width:379px){.brand{font-size:0;gap:0}}
-/* In field mode the logo then stands alone, so it is bigger and sits between the two controls. */
-@media(max-width:419px){[data-ui=field] .brand{font-size:0;gap:0;flex:1;justify-content:center}[data-ui=field] .brand::before{width:56px;height:56px}[data-ui=field] .brand+.sp{display:none}[data-ui=field] .brand~[data-a=theme]{order:-1}}
+/* In field mode the logo then stands alone, so it is bigger and sits a third of the way across.
+   The empty ::after in front of it gives way when the phone is too narrow for that. */
+@media(max-width:419px){[data-ui=field] .brand{font-size:0;gap:0;flex:1;padding-right:8px}[data-ui=field] .brand::before{width:56px;height:56px}[data-ui=field] .brand::after{content:'';order:-1;flex:0 1 calc(33.33vw - 40px)}[data-ui=field] .brand+.sp{display:none}}
 /* The list screen has few actions, so a tablet shows them all and needs no More button. A small tablet gets the short Field button. */
 @media(min-width:600px){.tb{display:flex}.tb~.co[data-a=more]{display:none}}
 @media(min-width:760px){.tb~.co{display:none}}
