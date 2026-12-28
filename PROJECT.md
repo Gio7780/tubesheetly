@@ -47,7 +47,7 @@ The storage key `bhm.v1` must never change. Renaming it would hide users' saved 
 - patterns.js: checks whether failed bags are grouped in a way that points to a cause. Each rule names its source and stays silent unless the grouping is unlikely to be chance (under 1 in 100). Never add a rule without a source, or mark it as our own reasoning.
 - report.js: visit report and quote, shop details, printing and saving. The same HTML is the preview, the printout and the saved file. Its styles live in `REPCSS` in that file, because the saved file needs them too.
 - sw.js: offline cache. Bump `CACHE` on every deploy.
-- manifest.webmanifest and icons: installable app
+- manifest.webmanifest and icons: installable app. The logo is a T marked on an 8 x 8 tubesheet, drawn in icon.svg. The PNGs are copies of it: rounded (icon-192, icon-512), square for iPhone (apple-touch-icon), and smaller with a full background for Android (icon-maskable-512).
 
 ## Data model (schema version 7)
 `{ v, seeded, shop: { name, info, logo, cur, tax, terms, prices: { item: price } }, bh: [ { id, name, site, comps, rows, cols, stag, org, rot, walk: [], inlet, visits: [ { id, d, tech, cust, end?, bk?, note?, notes?, why?, q? } ], pos: { "comp.row.bag": { st, inst, media, note, ev: [ { d, t, st?, vi? } ] } } } ] }`
