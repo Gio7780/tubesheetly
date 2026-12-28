@@ -18,7 +18,7 @@ button{font:inherit;color:inherit;touch-action:manipulation;-webkit-tap-highligh
 header{position:sticky;top:env(safe-area-inset-top,0px);z-index:11;display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--cd);border-bottom:1px solid var(--bd)}
 main{padding:12px;max-width:900px;margin:auto}
 h1{font-size:20px;line-height:1.2;margin:0}
-.sp{flex:1}.brand{font-size:18px;font-weight:800;letter-spacing:-.01em}.t{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sp{flex:1}.brand{display:flex;align-items:center;gap:8px;font-size:18px;font-weight:800;letter-spacing:-.01em}.brand::before{content:'';flex:none;width:32px;height:32px;background:url(icon.svg) center/contain no-repeat}.t{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mu{color:var(--mu);font-size:14px}.nt{font-size:15px}
 .ic{width:1.25em;height:1.25em;flex:none;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .b{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 14px;border:1.5px solid var(--bd);background:var(--cd);color:var(--tx);border-radius:10px;font-weight:650;white-space:nowrap}
@@ -222,6 +222,10 @@ details{margin-top:10px;font-size:14px}summary{color:var(--mu);cursor:pointer;mi
 @media(pointer:coarse){@supports(width:1cqw){:root[data-ui=office] .ts{--cell:clamp(44px,calc((100cqw - 48px)/(var(--cols) + .5) - 5px),56px)}}}
 @media(prefers-reduced-motion:no-preference){#sheet.on:not(.still) .sh{animation:up .16s ease-out}@keyframes up{from{transform:translateY(24px)}}
 .hit{animation:hit .22s ease-out}@keyframes hit{from{transform:scale(1.22)}}}
+
+/* No room for the logo and the name on a narrow phone. The name stays there for screen readers. */
+@media(max-width:379px){.brand{font-size:0;gap:0}}
+@media(max-width:419px){[data-ui=field] .brand{font-size:0;gap:0}}
 
 /* Saved data can't be read. This screen looks the same in both modes. */
 .bad{max-width:560px;padding:20px 16px}.bad h1{margin:0 0 10px;font-size:26px;line-height:1.2;color:var(--wn)}.bad p{margin:0 0 18px}.bad .stack{margin-bottom:18px}.bad .stack p{margin:0;overflow-wrap:anywhere}.bad .b{min-height:56px}
