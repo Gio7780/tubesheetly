@@ -22,6 +22,8 @@ The storage key `bhm.v1` must never change. Renaming it would hide users' saved 
 - Rules: big tap targets, high contrast.
 - Phone and tablet come first, in office mode too. A desktop screen is a bonus. Check every screen at 360, 390 and 768 wide.
 
+- Text is English, so dates and numbers always use `en-GB` (`LOC` in app.js), never the language of the device. Saved dates stay YYYY-MM-DD.
+
 ## Two modes
 - Field: for the tech inside the baghouse. Dark by default, one job per screen, no stats and no history. Nothing that gets tapped is under 56px. If a feature needs reading or typing, it belongs in office mode.
 - Field mode keeps the screen on (Screen Wake Lock). It needs HTTPS or localhost.

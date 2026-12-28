@@ -36,7 +36,9 @@ for(const k in h.pos){const e=h.pos[k].ev.filter(x=>x.vi===v.id),l=e.findLast(x=
 if(l)s.st[l.st]++;if(e.some(x=>x.t==='bag'))s.bag++;if(e.some(x=>x.t==='cage'))s.cage++}
 s.found=[1,2,3,4].filter(i=>s.st[i]).map(i=>s.st[i]+' '+['','UV leak','torn bag','damaged cage','plugged'][i]+(s.st[i]>1&&i<4?'s':'')).join(', ');
 s.done=[s.bag&&s.bag+' new bag'+(s.bag>1?'s':''),s.cage&&s.cage+' new cage'+(s.cage>1?'s':''),s.st[0]&&s.st[0]+' set to OK'].filter(Boolean).join(', ');return s}
-const nice=d=>{const x=new Date(d+'T12:00');return isNaN(x)?'No date':x.toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'})};
+// Everything shown is in English, so dates and numbers are too, whatever language the device uses.
+const LOC='en-GB';
+const nice=d=>{const x=new Date(d+'T12:00');return isNaN(x)?'No date':x.toLocaleDateString(LOC,{year:'numeric',month:'short',day:'numeric'})};
 function setSt(h,ks,st){ks.forEach(k=>{const p=E(h,k);if(p.st!==st){p.st=st;p.ev.push(ev(h,{t:'status',st}))}})}
 function repl(h,ks,t){ks.forEach(k=>{const p=E(h,k);if(p.st===4)return;
 if(t==='cage'){if(p.st===3)p.st=0;p.ev.push(ev(h,{t:'cage'}))}
@@ -149,7 +151,7 @@ function checkBk(t){try{S={t:'bk',imp:{t,d:Data.checkText(t)}};rSheet()}catch(x)
 function sheet(){const h=V.id&&H();if(S.t==='more')return moreSheet(h);if(S.t==='shop')return shopSheet();if(S.t==='doc')return docSheet(h);if(S.t==='nodoc')return noVisitSheet(h);if(S.t==='start')return startSheet(h);if(S.t==='fin')return finSheet(h);if(S.t==='visit')return visitSheet(h);if(S.t==='map')return mapSheet(h);
 if(S.t==='pos'&&U.ui==='field')return fieldPos();
 if(S.t==='pos'){const ks=S.ks,one=ks.length===1,p=P(h,ks[0]);
-const hist=one?'<b>History</b>'+(p.ev.slice(-8).reverse().map(e=>`<div class=mu>${e.d} · ${e.t==='status'?SL[e.st]:e.t==='bag'?'Bag replaced':'Cage replaced'}${who(h,e)}</div>`).join('')||'<div class=mu>No events yet</div>'):'';
+const hist=one?'<b>History</b>'+(p.ev.slice(-8).reverse().map(e=>`<div class=mu>${nice(e.d)} · ${e.t==='status'?SL[e.st]:e.t==='bag'?'Bag replaced':'Cage replaced'}${who(h,e)}</div>`).join('')||'<div class=mu>No events yet</div>'):'';
 return `<div class=sh><div class=hd><b>${esc(S.title)}</b><button data-a=close class=b>Close</button></div>
 <div class=sts>${SL.map((l,i)=>`<button data-a=st data-n=${i} class="b st s${i}${one&&p.st===i?' cur':''}">${ic(i)}${l}</button>`).join('')}</div>
 <div class=two><button class=b data-a=rep data-t=bag>Bag replaced${day(h)===today()?' today':''}</button><button class=b data-a=rep data-t=cage>Cage replaced${day(h)===today()?' today':''}</button></div>

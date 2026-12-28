@@ -33,7 +33,7 @@ function where(h,ks){
 
 // Money. A line without a price stays out of the total and says so.
 const cents=n=>Math.round(n*100)/100;
-const money=n=>{const c=D.shop.cur==null?'$':D.shop.cur;return esc(c)+(/[a-z]$/i.test(c)?' ':'')+n.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})};
+const money=n=>{const c=D.shop.cur==null?'$':D.shop.cur;return esc(c)+(/[a-z]$/i.test(c)?' ':'')+n.toLocaleString(LOC,{minimumFractionDigits:2,maximumFractionDigits:2})};
 const amount=l=>l.p===''?null:cents(l.q*l.p);
 function sums(q){const sub=cents(q.lines.reduce((n,l)=>n+(amount(l)||0),0)),tax=cents(sub*(+q.tax||0)/100);return{sub,tax,total:cents(sub+tax),open:q.lines.some(l=>l.p===''),none:q.lines.every(l=>l.p==='')}}
 // With no price at all, a total of 0.00 would read as free.
@@ -75,7 +75,7 @@ function paper(h,v,k){
   const logo=/^data:image\//.test(s.logo||'')?`<img src="${esc(s.logo)}" alt="">`:'';
   const info=[['Customer',v.cust||h.site],['Baghouse',h.name],['Site',v.cust&&v.cust!==h.site?h.site:''],
     ...(q?[['Quote number',q.no],['Valid until',q.until&&nice(q.until)]]:[['Technician',v.tech]]),
-    ['Size',`${h.comps>1?h.comps+' compartments, ':''}${h.rows} rows of ${h.cols}, ${n.toLocaleString()} bags`]].filter(x=>x[1]);
+    ['Size',`${h.comps>1?h.comps+' compartments, ':''}${h.rows} rows of ${h.cols}, ${n.toLocaleString(LOC)} bags`]].filter(x=>x[1]);
   const top=`<div class=ph><div class=ps>${logo}<div>${s.name?`<b>${esc(s.name)}</b>`:''}${s.info?`<span>${esc(s.info)}</span>`:''}</div></div><div class=pt><h1>${q?'Quote':'Inspection report'}</h1><p>${esc(nice(q?q.d:v.d))}</p></div></div>
 <dl class=pi>${info.map(([a,b])=>`<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>`;
   return `<article class=paper>${top}${q?quoteBody(h,v,q):reportBody(h,v,A,n)}</article>`}
@@ -88,7 +88,7 @@ function reportBody(h,v,A,n){
   const done=row('New bag',bags)+row('New cage',cages)+row('Checked and set to OK',ok);
   const nf=A.pick(m=>m.found).length,work=[bags.length&&plural(bags.length,'new bag'),cages.length&&plural(cages.length,'new cage'),ok.length&&`${ok.length} set to OK`].filter(Boolean);
   const sum=[nf?`${plural(nf,'new finding')} on this visit.`:'No new faults found on this visit.',work.length?`Work done: ${work.join(', ')}.`:'',
-    A.open?`${plural(A.open,'fault')} still open, ${pct(A.open,n)} of ${n.toLocaleString()} bags.`:'No faults left open.',A.plugs?`${plural(A.plugs,'position')} plugged and out of service.`:''].filter(Boolean).join(' ');
+    A.open?`${plural(A.open,'fault')} still open, ${pct(A.open,n)} of ${n.toLocaleString(LOC)} bags.`:'No faults left open.',A.plugs?`${plural(A.plugs,'position')} plugged and out of service.`:''].filter(Boolean).join(' ');
   const hot=[...new Set(A.all.map(m=>+m.k.split('.')[0]))].sort((a,b)=>a-b),show=hot.length?hot:order(h.comps,false),rest=order(h.comps,false).filter(c=>!show.includes(c)).map(c=>c+1);
   const need=[...Object.entries(A.parts).map(([m,c])=>['Filter bag',m,c]),...(A.cages?[['Cage','',A.cages]]:[])];
   const notes=v.notes?A.all.filter(m=>m.note):[],why=v.why&&lastVisit(h)===v?patterns(h).out:[];
@@ -105,7 +105,7 @@ function quoteBody(h,v,q){
   const t=sums(q),tax=+q.tax||0;
   return `<p class=in>For the baghouse inspected on ${esc(nice(v.d))}.</p>
 <table class=ql><thead><tr><th>Item<th class=q>Quantity<th class=q>Unit price<th class=q>Amount</thead><tbody>${q.lines.map(l=>{const a=amount(l);
-    return `<tr><td>${esc(l.n)||'Item'}</td><td class=q>${(+l.q).toLocaleString()}</td><td class=q>${a==null?'':money(+l.p)}</td><td class=q>${a==null?TBC:money(a)}</td></tr>`}).join('')}</tbody></table>
+    return `<tr><td>${esc(l.n)||'Item'}</td><td class=q>${(+l.q).toLocaleString(LOC)}</td><td class=q>${a==null?'':money(+l.p)}</td><td class=q>${a==null?TBC:money(a)}</td></tr>`}).join('')}</tbody></table>
 <div class=tot>${tax?`<p><span>Subtotal</span><span>${t.none?TBC:money(t.sub)}</span></p><p><span>Tax ${tax}%</span><span>${t.none?TBC:money(t.tax)}</span></p>`:''}<p class=big><span>Total</span><span>${total(q)}</span></p>${t.open&&!t.none?'<p class=sm>Without the items to be confirmed.</p>':''}</div>
 ${q.terms?`<h2>Terms</h2><p class=pre>${esc(q.terms)}</p>`:''}
 <div class=sign><div>Accepted by</div><div>Date</div></div>`}
@@ -165,7 +165,7 @@ function quoteSheet(h,v){
   const row=(l,i)=>`<fieldset class=qline><label class=qn>Item<input ${f(i,'n')} value="${esc(l.n)}"></label><button class="b sq" data-a=qdel data-i=${i} aria-label="Remove ${esc(l.n)||'item'}">${ic(4)}</button>
 <label>Quantity<input ${num} ${f(i,'q')} value="${esc(l.q)}"></label><label>Unit price<input ${num} ${f(i,'p')} value="${esc(l.p)}" placeholder="Not set"></label></fieldset>`;
   return `<div class="sh qsh"><div class=hd><b>Edit quote</b><button data-a=close class=b>Done</button></div>
-<p class=ask>Bags to quote</p><div class=two><button class="b${q.full?'':' on'}" data-a=qfill data-n=0 aria-pressed=${!q.full}>Only what is needed</button><button class="b${q.full?' on':''}" data-a=qfill data-n=1 aria-pressed=${!!q.full}>Full set, ${n.toLocaleString()}</button></div>
+<p class=ask>Bags to quote</p><div class=two><button class="b${q.full?'':' on'}" data-a=qfill data-n=0 aria-pressed=${!q.full}>Only what is needed</button><button class="b${q.full?' on':''}" data-a=qfill data-n=1 aria-pressed=${!!q.full}>Full set, ${n.toLocaleString(LOC)}</button></div>
 ${q.lines.map(row).join('')}<button class="b wide" data-a=qadd>${ic('add')}Add item</button>
 <p class=qt>Total <b id=qt>${total(q)}</b></p>
 <div class=two><label>Tax %<input ${num} data-q=tax value="${esc(q.tax||'')}"></label><label>Quote number<input data-q=no value="${esc(q.no)}"></label></div>
