@@ -225,7 +225,12 @@ details{margin-top:10px;font-size:14px}summary{color:var(--mu);cursor:pointer;mi
 
 /* No room for the logo and the name on a narrow phone. The name stays there for screen readers. */
 @media(max-width:379px){.brand{font-size:0;gap:0}}
-@media(max-width:419px){[data-ui=field] .brand{font-size:0;gap:0}}
+/* In field mode the logo then stands alone, so it is bigger and sits between the two controls. */
+@media(max-width:419px){[data-ui=field] .brand{font-size:0;gap:0;flex:1;justify-content:center}[data-ui=field] .brand::before{width:56px;height:56px}[data-ui=field] .brand+.sp{display:none}[data-ui=field] .brand~[data-a=theme]{order:-1}}
+/* The list screen has few actions, so a tablet shows them all and needs no More button. A small tablet gets the short Field button. */
+@media(min-width:600px){.tb{display:flex}.tb~.co[data-a=more]{display:none}}
+@media(min-width:760px){.tb~.co{display:none}}
+@media(min-width:600px) and (max-width:759px){.tb .msw{display:none}}
 
 /* Saved data can't be read. This screen looks the same in both modes. */
 .bad{max-width:560px;padding:20px 16px}.bad h1{margin:0 0 10px;font-size:26px;line-height:1.2;color:var(--wn)}.bad p{margin:0 0 18px}.bad .stack{margin-bottom:18px}.bad .stack p{margin:0;overflow-wrap:anywhere}.bad .b{min-height:56px}
